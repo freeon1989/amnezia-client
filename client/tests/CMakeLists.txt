@@ -484,6 +484,33 @@ if(NOT ANDROID)
         ${CMAKE_CURRENT_SOURCE_DIR}/..
     )
 
+    qt6_add_resources(COUNTRY_THEME_TEST_QRC
+        ../country_theme/country_theme_test.qrc
+    )
+
+    add_executable(test_country_theme
+        testCountryTheme.cpp
+        ../country_theme/countryThemeCatalog.cpp
+        ../country_theme/countryThemeController.cpp
+        ../country_theme/countryThemeExitLookup.cpp
+        ${COUNTRY_THEME_TEST_QRC}
+    )
+
+    target_link_libraries(test_country_theme PRIVATE
+        Qt6::Test
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Network
+    )
+
+    target_include_directories(test_country_theme PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
+    target_compile_definitions(test_country_theme PRIVATE
+        COUNTRY_THEME_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../country_theme/assets"
+    )
+
     add_subdirectory(selfHostedAdmin)
     add_subdirectory(api)
 endif()
@@ -516,6 +543,7 @@ if(NOT ANDROID)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
     add_test(NAME RuTrafficTest                    COMMAND test_ru_bypass)
+    add_test(NAME CountryThemeTest                 COMMAND test_country_theme)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

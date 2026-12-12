@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/country_theme">
+        <file alias="catalog/themes.json">catalog/themes.json</file>
+        <file alias="backgrounds/bg_nl.jpg">assets/backgrounds/bg_nl.jpg</file>
+        <file alias="heroines/heroine_jp.png">assets/heroines/heroine_jp.png</file>
+        <file alias="flags/gb.png">assets/flags/gb.png</file>
+    </qresource>
+</RCC>

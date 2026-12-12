@@ -7699,4 +7699,90 @@ Remove the server from the app to continue.</source>
         <translation>Невозможно удалить сервер во время активного соединения</translation>
     </message>
 </context>
+<context>
+    <name>CountryThemeModeSelector</name>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="27"/>
+        <source>Country theme</source>
+        <translation>Тема страны</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="34"/>
+        <source>Choose how the home screen uses country art.</source>
+        <translation>Выберите, как главный экран использует оформление стран.</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="42"/>
+        <source>Heroines &amp; country themes (63 countries)</source>
+        <translation>Дизайн с героинями (63 страны)</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="50"/>
+        <source>Backgrounds &amp; flags only</source>
+        <translation>Только фоны и флаги</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="58"/>
+        <source>Classic theme</source>
+        <translation>Классическая тема</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="69"/>
+        <source>The home screen uses the classic Amnezia theme. Open the gallery to preview countries, or switch mode to show a theme.</source>
+        <translation>На главном экране классическая тема Amnezia. Откройте галерею, чтобы посмотреть страны, или смените режим, чтобы включить тему.</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryThemeModeSelector.qml" line="79"/>
+        <source>Heroines gallery</source>
+        <translation>Галерея девушек</translation>
+    </message>
+</context>
+<context>
+    <name>CountryGalleryDialog</name>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="51"/>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="57"/>
+        <source>Heroines gallery</source>
+        <translation>Галерея девушек</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="65"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="73"/>
+        <source>Classic theme is on. A pinned country appears on the home screen after you switch to heroines or backgrounds.</source>
+        <translation>Включена классическая тема. Выбранная страна появится на главном экране после переключения на героинь или фоны.</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="82"/>
+        <source>Country or code</source>
+        <translation>Страна или код</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="132"/>
+        <source>No countries</source>
+        <translation>Нет стран</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="204"/>
+        <source>This country is pinned</source>
+        <translation>Эта страна выбрана</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="211"/>
+        <source>Pin this theme</source>
+        <translation>Выбрать эту тему</translation>
+    </message>
+    <message>
+        <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="220"/>
+        <source>Auto by VPN</source>
+        <translation>Авто по VPN</translation>
+    </message>
+</context>
 </TS>
