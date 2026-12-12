@@ -1,4 +1,74 @@
-# Amnezia VPN
+<div align="center">
+
+# Amnezia VPN — fork by freeon1989
+
+### _Тёмно-неоновый клиент AmneziaVPN с обходом РФ-трафика и галереей на 63 страны_
+### _Dark-neon AmneziaVPN client with Russian-traffic bypass and a 63-country gallery_
+
+[![Release](https://img.shields.io/github/v/release/freeon1989/amnezia-client?style=for-the-badge&color=8a2be2)](https://github.com/freeon1989/amnezia-client/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/freeon1989/amnezia-client/total?style=for-the-badge&color=ff8c00)](https://github.com/freeon1989/amnezia-client/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+
+</div>
+
+## ⬇️ Скачать / Download (`v1.0.0`)
+
+| Платформа / Platform | Файл / File | SHA-256 |
+|---|---|---|
+| 🪟 **Windows** (установщик / installer) | [`AmneziaVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_windows_x64.exe.sha256) |
+| 🪟 **Windows** (MSI) | [`AmneziaVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_windows_x64.msi.sha256) |
+| 🤖 **Android** (`arm64-v8a`, APK) | [`AmneziaVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_arm64-v8a.apk.sha256) |
+| 🐧 **Linux x64** (`.run`) | [`AmneziaVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_linux_x64.run.sha256) |
+
+📦 [Все релизы и контрольные суммы `.sha256` / All releases and checksums](https://github.com/freeon1989/amnezia-client/releases/latest)
+
+## 📸 Скриншоты / Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/00-overview.png" alt="AmneziaVPN fork v1.0.0 — обзор интерфейса / UI overview">
+</p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-home-germany.png" width="230"><br><sub>Главный экран: тема страны, героиня и бейдж<br>Home: country theme, heroine, badge</sub></td>
+    <td align="center"><img src="docs/screenshots/02-gallery.png" width="230"><br><sub>«Галерея девушек» — 63 страны<br>Heroines gallery — 63 countries</sub></td>
+    <td align="center"><img src="docs/screenshots/03-gallery-search.png" width="230"><br><sub>Поиск по стране или коду<br>Search by country or code</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-gallery-preview.png" width="230"><br><sub>Крупный предпросмотр и закрепление темы<br>Large preview and theme pinning</sub></td>
+    <td align="center"><img src="docs/screenshots/05-ru-traffic-mode.png" width="230"><br><sub>Режим РФ-трафика: RU Bypass / Strict RU Block / Off<br>Russian-traffic mode</sub></td>
+    <td align="center"><img src="docs/screenshots/06-theme-mode.png" width="230"><br><sub>Режим темы: с героинями / только фоны / классика<br>Theme mode</sub></td>
+  </tr>
+</table>
+
+<sub>Скриншоты сняты в настоящей Linux-сборке `v1.0.0` (Qt, под Xvfb) с демонстрационным конфигом без реальных серверов, адресов и ключей. / Captured from the real Linux `v1.0.0` build with a throwaway demo config — no real servers, addresses or keys.</sub>
+
+## ✨ О форке / About
+
+**🇷🇺 Что особенного в этом форке**
+
+- 🛡️ **Встроенный обход и строгая блокировка РФ-трафика**: `RU Bypass` (по умолчанию), `Strict RU Block` и `Off` — переключатель в *Настройки → Соединение → Russian traffic*.
+- 🎨 **Тёмно-неоновый дизайн на 63 страны**: героини, фоны и флаги; страна определяется автоматически по серверу и по выходному IP VPN.
+- 🖼️ **«Галерея девушек»** на 63 страны с поиском и закреплением темы, плюс 3 режима отображения в настройках: *с героинями* / *только фоны и флаги* / *классическая тема*.
+- 🤖 **Автоматические сборки** для Windows, Android (`arm64-v8a`) и Linux; Android-APK подписан постоянным ключом.
+
+**🇬🇧 What makes this fork special**
+
+- 🛡️ **Built-in Russian-traffic bypass and strict block**: `RU Bypass` (default), `Strict RU Block` and `Off` — in *Settings → Connection → Russian traffic*.
+- 🎨 **Dark-neon design for 63 countries**: heroines, backgrounds and flags; the country is detected automatically from the server and the VPN exit IP.
+- 🖼️ **Heroines gallery** for all 63 countries with search and manual theme pinning, plus three display modes in settings: *heroines & country themes* / *backgrounds & flags only* / *classic theme*.
+- 🤖 **Automated builds** for Windows, Android (`arm64-v8a`) and Linux; the Android APK is signed with a persistent key.
+
+---
+
+> [!NOTE]
+> Это форк [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client) (`amnezia-vpn/amnezia-client`), распространяется на условиях **GPL-3.0** — см. [LICENSE](LICENSE). Все права на оригинальный код принадлежат авторам AmneziaVPN; форк синхронизируется с upstream.
+> This is a fork of [AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client), licensed under **GPL-3.0** (see [LICENSE](LICENSE)). All rights to the original code belong to the AmneziaVPN authors.
+
+---
+
+# Upstream: AmneziaVPN
+
 
 ### _The best client for self-hosted VPN_
 
