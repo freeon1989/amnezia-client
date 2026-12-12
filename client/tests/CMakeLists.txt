@@ -11,7 +11,8 @@ function(amnezia_copy_runtime_dlls)
         get_target_property(_type ${_target} TYPE)
         if(_type STREQUAL "EXECUTABLE")
             add_custom_command(TARGET ${_target} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                COMMAND ${CMAKE_COMMAND} -E
+                    "$<IF:$<BOOL:$<FILTER:$<TARGET_RUNTIME_DLLS:${_target}>,EXCLUDE,/Qt6[^/]*\\.dll$>>,copy_if_different,true>"
                     "$<FILTER:$<TARGET_RUNTIME_DLLS:${_target}>,EXCLUDE,/Qt6[^/]*\\.dll$>"
                     "$<TARGET_FILE_DIR:${_target}>"
                 COMMAND_EXPAND_LISTS
