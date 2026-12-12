@@ -5,8 +5,8 @@ end
 def archive_build(app_platform, profile_platform)
   app_identifier = cmake_cache_value("BUILD_IOS_APP_IDENTIFIER")
   build_app(
-    project: "build/AmneziaVPN.xcodeproj",
-    scheme: "AmneziaVPN",
+    project: "build/FreeonVPN.xcodeproj",
+    scheme: "FreeonVPN",
     configuration: "Release",
     export_method: "app-store",
     export_options: {
@@ -17,7 +17,7 @@ def archive_build(app_platform, profile_platform)
       }
     },
     output_directory: "build/#{app_platform}",
-    output_name: "AmneziaVPN"
+    output_name: "FreeonVPN"
   )
 end
 
@@ -50,7 +50,7 @@ platform :ios do
   end
 
   lane :testflight_upload do
-    upload_to_external_testers(ipa: "build/ios/AmneziaVPN.ipa")
+    upload_to_external_testers(ipa: "build/ios/FreeonVPN.ipa")
   end
 end
 
@@ -60,14 +60,14 @@ platform :mac do
   end
 
   lane :testflight_upload do
-    upload_to_external_testers(app_platform: "osx", pkg: "build/osx/AmneziaVPN.pkg")
+    upload_to_external_testers(app_platform: "osx", pkg: "build/osx/FreeonVPN.pkg")
   end
 end
 
 platform :android do
   lane :play_upload do
     upload_to_play_store(
-      package_name: "org.amnezia.vpn",
+      package_name: "org.freeon.vpn",
       track: "beta",
       release_status: "draft",
       aab_paths: Dir["../build/android/*_play.aab"].map { |path| File.expand_path(path) },

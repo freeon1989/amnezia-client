@@ -4,5 +4,6 @@
 // disable adding gradle property android.bundle.enableUncompressedNativeLibs by androiddeployqt
 useLegacyPackaging
 
-// package name for androiddeployqt
-namespace = "org.amnezia.vpn"
+// androiddeployqt reads this as the APK install id. The Kotlin/JNI namespace stays org.amnezia.vpn in build.gradle.kts.
+namespace = "org.freeon.vpn"
+applicationId = "org.freeon.vpn"

@@ -89,11 +89,11 @@ PageType {
             onClicked: {
                 var fileName = ""
                 if (GC.isMobile()) {
-                    fileName = "AmneziaVPN.backup"
+                    fileName = "FreeonVPN.backup"
                 } else {
                     fileName = SystemController.getFileName(qsTr("Save backup file"),
                                                             qsTr("Backup files (*.backup)"),
-                                                            StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/AmneziaVPN",
+                                                            StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/FreeonVPN",
                                                             true,
                                                             ".backup")
                 }
