@@ -45,6 +45,7 @@ class WindowsFirewall final : public QObject {
   bool disableKillSwitch();
   bool allowAllTraffic();
   bool allowTrafficRange(const QStringList& ranges);
+  bool blockAddressList(const QStringList& ranges);
 
  private:
   static bool initSublayer();

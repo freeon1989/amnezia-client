@@ -347,6 +347,16 @@ bool WindowsFirewall::enablePeerTraffic(const InterfaceConfig& config) {
     }
   }
 
+  if (!config.m_ruBlockCidrs.isEmpty()) {
+    QList<IPAddress> blocked;
+    for (const QString& range : config.m_ruBlockCidrs)
+      blocked.append(IPAddress(range));
+    if (!blockTrafficTo(blocked, static_cast<uint8_t>(HIGH_WEIGHT + 1),
+                        QStringLiteral("Block Russian traffic"), config.m_serverPublicKey)) {
+      return false;
+    }
+  }
+
   if (!config.m_excludedAddresses.empty()) {
     for (const QString& i : config.m_excludedAddresses) {
       logger.debug() << "excludedAddresses range: " << i;
@@ -399,6 +409,36 @@ bool WindowsFirewall::disablePeerTraffic(const QString& pubkey) {
 
 bool WindowsFirewall::disableKillSwitch() {
   return KillSwitch::instance()->disableKillSwitch();
+}
+
+bool WindowsFirewall::blockAddressList(const QStringList& ranges) {
+  if (ranges.isEmpty())
+    return true;
+
+  auto result = FwpmTransactionBegin(m_sessionHandle, NULL);
+  if (result != ERROR_SUCCESS)
+    return false;
+
+  auto cleanup = qScopeGuard([&] {
+    if (result != ERROR_SUCCESS)
+      FwpmTransactionAbort0(m_sessionHandle);
+  });
+
+  QList<IPAddress> addresses;
+  for (const QString& range : ranges)
+    addresses.append(IPAddress(range));
+
+  if (!blockTrafficTo(addresses, static_cast<uint8_t>(HIGH_WEIGHT + 1), QStringLiteral("Block Russian traffic"))) {
+    result = ERROR_INVALID_PARAMETER;
+    return false;
+  }
+
+  result = FwpmTransactionCommit0(m_sessionHandle);
+  if (result != ERROR_SUCCESS)
+    return false;
+
+  cleanup.dismiss();
+  return true;
 }
 
 bool WindowsFirewall::allowAllTraffic() {

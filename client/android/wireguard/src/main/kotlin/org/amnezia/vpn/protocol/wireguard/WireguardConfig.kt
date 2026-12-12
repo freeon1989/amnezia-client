@@ -4,6 +4,9 @@ import android.util.Base64
 import org.amnezia.vpn.protocol.BadConfigException
 import org.amnezia.vpn.protocol.ProtocolConfig
 import org.amnezia.vpn.util.net.InetEndpoint
+import org.amnezia.vpn.util.net.InetNetwork
+import org.amnezia.vpn.util.net.IpRange
+import org.amnezia.vpn.util.net.IpRangeSet
 
 private const val WIREGUARD_DEFAULT_MTU = 1280
 
@@ -130,14 +133,24 @@ open class WireguardConfig protected constructor(
 
     open fun appendPeerLine(sb: StringBuilder) = with(sb) {
         appendLine("public_key=$publicKeyHex")
-        routes.filter { it.include }.forEach { route ->
-            appendLine("allowed_ip=${route.inetNetwork}")
+        forwardedNetworks().forEach { network ->
+            appendLine("allowed_ip=$network")
         }
         appendLine("endpoint=$endpoint")
         if (!persistentKeepalive.isNullOrEmpty() && persistentKeepalive != "0")
             appendLine("persistent_keepalive_interval=$persistentKeepalive")
         if (preSharedKeyHex != null)
             appendLine("preshared_key=$preSharedKeyHex")
+    }
+
+    private fun forwardedNetworks(): List<InetNetwork> {
+        val included = routes.filter { it.include }.map { it.inetNetwork }
+        if (sinkholeAddresses.isEmpty())
+            return included
+        val rangeSet = IpRangeSet()
+        included.forEach { rangeSet.add(IpRange(it)) }
+        sinkholeAddresses.forEach { rangeSet.remove(IpRange(it)) }
+        return rangeSet.subnets()
     }
 
     open class Builder : ProtocolConfig.Builder(true) {

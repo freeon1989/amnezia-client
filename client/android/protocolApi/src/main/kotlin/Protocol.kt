@@ -1,6 +1,7 @@
 package org.amnezia.vpn.protocol
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.IpPrefix
 import android.net.VpnService
 import android.net.VpnService.Builder
@@ -79,7 +80,30 @@ abstract class Protocol {
         }
 
         for (i in 0 until splitTunnelApps.length()) {
-            appHandlerFunc(splitTunnelApps.getString(i))
+            val app = splitTunnelApps.getString(i)
+            if (app.contains('.') && !isPackageInstalled(app)) {
+                Log.w(TAG, "Skip split tunnel package that is not installed")
+                continue
+            }
+            appHandlerFunc(app)
+        }
+    }
+
+    protected fun ProtocolConfig.Builder.configRuTraffic(config: JSONObject) {
+        val block = config.optJSONArray("ruBlockCidrs") ?: return
+        for (i in 0 until block.length()) {
+            val cidr = block.optString(i)
+            if (cidr.isNotEmpty())
+                sinkholeAddress(InetNetwork.parse(cidr))
+        }
+    }
+
+    private fun isPackageInstalled(packageName: String): Boolean {
+        return try {
+            context.packageManager.getPackageInfo(packageName, 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
         }
     }
 

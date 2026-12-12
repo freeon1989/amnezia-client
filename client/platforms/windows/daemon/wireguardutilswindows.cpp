@@ -157,6 +157,8 @@ bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {
   if (config.m_killSwitchEnabled) {
     // Enable the windows firewall for this peer.
     m_firewall->enablePeerTraffic(config);
+  } else if (!config.m_ruBlockCidrs.isEmpty()) {
+    m_firewall->blockAddressList(config.m_ruBlockCidrs);
   }
   logger.debug() << "Configuring peer" << publicKey.toHex()
                  << "via" << config.m_serverIpv4AddrIn;

@@ -72,6 +72,7 @@ open class Wireguard : Protocol() {
             configWireguard(config, configData)
             configSplitTunneling(config)
             configAppSplitTunneling(config)
+            configRuTraffic(config)
         }
     }
 

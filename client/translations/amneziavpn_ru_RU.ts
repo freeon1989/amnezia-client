@@ -4380,6 +4380,36 @@ Create one from the current settings.</source>
         <source>Blocks network connections without VPN</source>
         <translation>Блокирует интернет-соединение без VPN</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="22"/>
+        <source>Russian traffic mode applies on the next connection</source>
+        <translation>Режим трафика РФ применится при следующем подключении</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="130"/>
+        <source>Russian traffic</source>
+        <translation>Трафик РФ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="139"/>
+        <source>Bypass sends Russian traffic directly for masking. Strict Block drops it while VPN is on.</source>
+        <translation>Обход отправляет трафик РФ напрямую для маскировки. Строгая блокировка запрещает его, пока VPN включён.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="149"/>
+        <source>RU Bypass (Default)</source>
+        <translation>Обход РФ (по умолчанию)</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="161"/>
+        <source>Strict RU Block</source>
+        <translation>Строгая блокировка РФ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="173"/>
+        <source>Off</source>
+        <translation>Выкл</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsDns</name>

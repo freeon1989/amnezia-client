@@ -13,6 +13,7 @@
 
 #include "core/utils/routeModes.h"
 #include "core/utils/commonStructs.h"
+#include "ru_bypass/ruTrafficMode.h"
 #include "secureQSettings.h"
 
 using namespace amnezia;
@@ -66,6 +67,9 @@ public:
     void toggleDevGatewayEnv(bool enabled);
     QByteArray readGatewayProxyUrls(const QString &cacheKey) const;
     void writeGatewayProxyUrls(const QString &cacheKey, const QByteArray &proxyUrlsEncrypted);
+
+    amnezia::ru_bypass::RuTrafficMode ruTrafficMode() const;
+    void setRuTrafficMode(amnezia::ru_bypass::RuTrafficMode mode);
 
     bool isKillSwitchEnabled() const;
     void setKillSwitchEnabled(bool enabled);

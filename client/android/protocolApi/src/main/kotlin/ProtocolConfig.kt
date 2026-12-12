@@ -17,6 +17,7 @@ open class ProtocolConfig protected constructor(
     val excludedAddresses: Set<InetNetwork>,
     val includedApplications: Set<String>,
     val excludedApplications: Set<String>,
+    val sinkholeAddresses: Set<InetNetwork>,
     val httpProxy: ProxyInfo?,
     val allowAllAF: Boolean,
     val blockingMode: Boolean,
@@ -32,6 +33,7 @@ open class ProtocolConfig protected constructor(
         builder.excludedAddresses,
         builder.includedApplications,
         builder.excludedApplications,
+        builder.sinkholeAddresses,
         builder.httpProxy,
         builder.allowAllAF,
         builder.blockingMode,
@@ -46,6 +48,7 @@ open class ProtocolConfig protected constructor(
         internal val excludedAddresses: MutableSet<InetNetwork> = hashSetOf()
         internal val includedApplications: MutableSet<String> = hashSetOf()
         internal val excludedApplications: MutableSet<String> = hashSetOf()
+        internal val sinkholeAddresses: MutableSet<InetNetwork> = hashSetOf()
 
         internal var searchDomain: String? = null
             private set
@@ -101,6 +104,9 @@ open class ProtocolConfig protected constructor(
 
         fun excludeApplication(application: String) = apply { this.excludedApplications += application }
         fun excludeApplications(applications: Collection<String>) = apply { this.excludedApplications += applications }
+
+        fun sinkholeAddress(addr: InetNetwork) = apply { this.sinkholeAddresses += addr }
+        fun sinkholeAddresses(addresses: Collection<InetNetwork>) = apply { this.sinkholeAddresses += addresses }
 
         @RequiresApi(Build.VERSION_CODES.Q)
         fun setHttpProxy(httpProxy: ProxyInfo) = apply { this.httpProxy = httpProxy }
