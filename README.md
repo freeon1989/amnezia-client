@@ -11,7 +11,7 @@
 
 </div>
 
-## ⬇️ Скачать / Download (`v1.0.1`)
+## ⬇️ Скачать / Download (`v1.0.2`)
 
 **FreeonVPN** ставится рядом с оригинальной **AmneziaVPN** без конфликтов: отдельная папка `C:\Program Files\FreeonVPN`, процессы `FreeonVPN.exe` / `FreeonVPN-service.exe`, на Linux `/opt/FreeonVPN` и `FreeonVPN.service`, на Android отдельный пакет `org.freeon.vpn`.
 **FreeonVPN** installs side by side with the original **AmneziaVPN** without conflicts: separate folder `C:\Program Files\FreeonVPN`, processes `FreeonVPN.exe` / `FreeonVPN-service.exe`, on Linux `/opt/FreeonVPN` and `FreeonVPN.service`, on Android a separate package `org.freeon.vpn`.
@@ -19,10 +19,10 @@
 
 | Платформа / Platform | Файл / File | SHA-256 |
 |---|---|---|
-| 🪟 **Windows** (установщик / installer) | [`FreeonVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_5.1.1.11_windows_x64.exe.sha256) |
-| 🪟 **Windows** (MSI) | [`FreeonVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_5.1.1.11_windows_x64.msi.sha256) |
-| 🤖 **Android** (`arm64-v8a`, APK) | [`FreeonVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_arm64-v8a.apk.sha256) |
-| 🐧 **Linux x64** (`.run`) | [`FreeonVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.1/FreeonVPN_5.1.1.11_linux_x64.run.sha256) |
+| 🪟 **Windows** (установщик / installer) | [`FreeonVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_5.1.1.11_windows_x64.exe.sha256) |
+| 🪟 **Windows** (MSI) | [`FreeonVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_5.1.1.11_windows_x64.msi.sha256) |
+| 🤖 **Android** (`arm64-v8a`, APK) | [`FreeonVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_arm64-v8a.apk.sha256) |
+| 🐧 **Linux x64** (`.run`) | [`FreeonVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.2/FreeonVPN_5.1.1.11_linux_x64.run.sha256) |
 
 📦 [Все релизы и контрольные суммы `.sha256` / All releases and checksums](https://github.com/freeon1989/amnezia-client/releases/latest)
 
@@ -55,6 +55,8 @@
 - 🎨 **Тёмно-неоновый дизайн на 63 страны**: героини, фоны и флаги; страна определяется автоматически по серверу и по выходному IP VPN.
 - 🖼️ **«Галерея девушек»** на 63 страны с поиском и закреплением темы, плюс 3 режима отображения в настройках: *с героинями* / *только фоны и флаги* / *классическая тема*.
 - 🔀 **Установка рядом с оригинальной AmneziaVPN** без конфликтов: отдельные папки, процессы, службы и настройки, на Android — отдельный пакет `org.freeon.vpn`.
+- 📊 **Интеграция с AmneziaMonitor и статистика устройств** (`v1.0.2`): экран «Монитор и устройства» — онлайн/офлайн, последний handshake, трафик RX/TX, протокол/IP, поиск и фильтры; живой пинг и CPU на главном экране, кнопка «Открыть AmneziaMonitor», по умолчанию `http://127.0.0.1:8765`.
+- 🔄 **Бесплатное ежедневное автообновление RU-подсетей** (`v1.0.2`): раз в 24 часа из ветки `ru-subnets-data` (8 703 диапазона RIPE + ipdeny), локальный кэш, откат на встроенный список, кнопка «Обновить сейчас».
 - 🤖 **Автоматические сборки** для Windows, Android (`arm64-v8a`) и Linux; Android-APK подписан постоянным ключом.
 
 **🇬🇧 What makes this fork special**
@@ -63,6 +65,8 @@
 - 🎨 **Dark-neon design for 63 countries**: heroines, backgrounds and flags; the country is detected automatically from the server and the VPN exit IP.
 - 🖼️ **Heroines gallery** for all 63 countries with search and manual theme pinning, plus three display modes in settings: *heroines & country themes* / *backgrounds & flags only* / *classic theme*.
 - 🔀 **Side-by-side install with the original AmneziaVPN** without conflicts: separate folders, processes, services and settings, and a separate Android package `org.freeon.vpn`.
+- 📊 **AmneziaMonitor integration and device statistics** (`v1.0.2`): "Monitor & devices" screen — online/offline, last handshake, RX/TX traffic, protocol/IP, search and filters; live ping and CPU on the home screen, an "Open AmneziaMonitor" button, defaults to `http://127.0.0.1:8765`.
+- 🔄 **Free daily auto-update of RU subnets** (`v1.0.2`): every 24 hours from the `ru-subnets-data` branch (8,703 ranges from RIPE + ipdeny), local cache, fallback to the built-in list, "Update now" button.
 - 🤖 **Automated builds** for Windows, Android (`arm64-v8a`) and Linux; the Android APK is signed with a persistent key.
 
 ---
