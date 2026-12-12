@@ -25,7 +25,7 @@ namespace amnezia::monitor
         constexpr QLatin1String kThemeSyncKey("Conf/monitorThemeSync");
         constexpr QLatin1String kPinnedKey("Conf/countryThemePinnedCode");
         constexpr QLatin1String kLanguageKey("Conf/appLanguage");
-        constexpr char kDefaultBaseUrl[] = "http://127.0.0.1:8787";
+        constexpr char kDefaultBaseUrl[] = "http://127.0.0.1:8765";
 
         int clampPoll(int seconds)
         {

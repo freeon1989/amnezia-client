@@ -67,7 +67,7 @@ ColumnLayout {
         Layout.topMargin: 8
 
         headerText: qsTr("Monitor URL")
-        textField.placeholderText: "http://127.0.0.1:8787"
+        textField.placeholderText: "http://127.0.0.1:8765"
 
         Component.onCompleted: textField.text = MonitorController.baseUrl
 
