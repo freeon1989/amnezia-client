@@ -245,6 +245,7 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   }
 
   json.insert("excludedAddresses", jsExcludedAddresses);
+  json.insert("ruBlockCidrs", rawConfig.value(QLatin1String("ruBlockCidrs")));
 
   json.insert("vpnDisabledApps", splitTunnelApps);
 

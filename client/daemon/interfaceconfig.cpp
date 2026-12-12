@@ -52,6 +52,11 @@ QJsonObject InterfaceConfig::toJson() const {
   }
   json.insert("excludedAddresses", jsExcludedAddresses);
 
+  QJsonArray ruBlockCidrs;
+  for (const QString& i : m_ruBlockCidrs)
+    ruBlockCidrs.append(QJsonValue(i));
+  json.insert("ruBlockCidrs", ruBlockCidrs);
+
 
   QJsonArray jsAllowedDnsServers;
   for (const QString& i : m_allowedDnsServers) {

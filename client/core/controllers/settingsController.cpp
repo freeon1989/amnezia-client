@@ -270,6 +270,16 @@ bool SettingsController::isKillSwitchEnabled() const
     return m_appSettingsRepository->isKillSwitchEnabled();
 }
 
+ru_bypass::RuTrafficMode SettingsController::ruTrafficMode() const
+{
+    return m_appSettingsRepository->ruTrafficMode();
+}
+
+void SettingsController::setRuTrafficMode(ru_bypass::RuTrafficMode mode)
+{
+    m_appSettingsRepository->setRuTrafficMode(mode);
+}
+
 void SettingsController::toggleKillSwitch(bool enable)
 {
     m_appSettingsRepository->setKillSwitchEnabled(enable);

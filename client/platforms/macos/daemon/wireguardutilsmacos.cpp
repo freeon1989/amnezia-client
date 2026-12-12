@@ -176,28 +176,43 @@ bool WireguardUtilsMacos::addInterface(const InterfaceConfig& config) {
   if (err != 0) {
     logger.error() << "Interface configuration failed:" << strerror(err);
   } else {
-    if (config.m_killSwitchEnabled) {
+    if (config.m_killSwitchEnabled || !config.m_ruBlockCidrs.isEmpty()) {
       FirewallParams params { };
       params.dnsServers.append(config.m_primaryDnsServer);
       if (!config.m_secondaryDnsServer.isEmpty()) {
           params.dnsServers.append(config.m_secondaryDnsServer);
       }
 
-      if (config.m_allowedIPAddressRanges.contains(IPAddress("0.0.0.0/0"))) {
-          params.blockAll = true;
-          if (config.m_excludedAddresses.size()) {
-              params.allowNets = true;
-              foreach (auto net, config.m_excludedAddresses) {
-                  params.allowAddrs.append(net.toUtf8());
+      if (config.m_killSwitchEnabled) {
+          if (config.m_allowedIPAddressRanges.contains(IPAddress("0.0.0.0/0"))) {
+              params.blockAll = true;
+              if (config.m_excludedAddresses.size()) {
+                  params.allowNets = true;
+                  foreach (auto net, config.m_excludedAddresses) {
+                      params.allowAddrs.append(net.toUtf8());
+                  }
+              }
+          } else {
+              params.blockNets = true;
+              foreach (auto net, config.m_allowedIPAddressRanges) {
+                  params.blockAddrs.append(net.toString());
               }
           }
-      } else {
-          params.blockNets = true;
-          foreach (auto net, config.m_allowedIPAddressRanges) {
-              params.blockAddrs.append(net.toString());
-          }
       }
-      applyFirewallRules(params);
+      if (!config.m_ruBlockCidrs.isEmpty()) {
+          params.blockNets = true;
+          for (const QString& cidr : config.m_ruBlockCidrs)
+              params.blockAddrs.append(cidr);
+      }
+      if (config.m_killSwitchEnabled) {
+          applyFirewallRules(params);
+      } else if (!MacOSFirewall::isInstalled()) {
+          MacOSFirewall::install();
+      }
+      if (!config.m_killSwitchEnabled) {
+          MacOSFirewall::setAnchorEnabled(QStringLiteral("120.blockNets"), true);
+          MacOSFirewall::setAnchorTable(QStringLiteral("120.blockNets"), true, QStringLiteral("blocknets"), params.blockAddrs);
+      }
     }
   }
   return (err == 0);

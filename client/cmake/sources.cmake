@@ -260,6 +260,11 @@ set(HEADERS ${HEADERS}
     ${UI_MODELS_H}
     ${UI_CONTROLLERS_H}
 )
+include(${CLIENT_ROOT_DIR}/ru_bypass/sources.cmake)
+
+set(HEADERS ${HEADERS}
+    ${RU_BYPASS_HEADERS}
+)
 set(SOURCES ${SOURCES}
     ${COMMON_FILES_CPP}
     ${PAGE_LOGIC_CPP}
@@ -267,6 +272,7 @@ set(SOURCES ${SOURCES}
     ${CORE_MODELS_CPP}
     ${UI_MODELS_CPP}
     ${UI_CONTROLLERS_CPP}
+    ${RU_BYPASS_SOURCES}
 )
 
 if(WIN32)

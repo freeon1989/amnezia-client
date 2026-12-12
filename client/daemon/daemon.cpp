@@ -383,6 +383,9 @@ bool Daemon::parseConfig(const QJsonObject& obj, InterfaceConfig& config) {
   if (!parseStringList(obj, "excludedAddresses", config.m_excludedAddresses)) {
     return false;
   }
+  if (!parseStringList(obj, "ruBlockCidrs", config.m_ruBlockCidrs)) {
+    return false;
+  }
   if (!parseStringList(obj, "vpnDisabledApps", config.m_vpnDisabledApps)) {
     return false;
   }

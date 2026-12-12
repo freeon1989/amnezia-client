@@ -7,12 +7,23 @@ import Style 1.0
 
 import "./"
 import "../Controls2"
+import "../Controls2/TextTypes"
 import "../Config"
 
 PageType {
     id: root
 
     property bool isAppSplitTinnelingEnabled: Qt.platform.os === "windows" || Qt.platform.os === "android"
+    readonly property bool ruTrafficSupported: Qt.platform.os === "windows" || Qt.platform.os === "linux" || Qt.platform.os === "android"
+
+    function selectRuTrafficMode(mode) {
+        if (SettingsController.ruTrafficMode === mode)
+            return
+
+        SettingsController.ruTrafficMode = mode
+        if (ConnectionController.isConnected)
+            PageController.showNotificationMessage(qsTr("Russian traffic mode applies on the next connection"))
+    }
 
     FlickableType {
         id: flickable
@@ -113,6 +124,52 @@ PageType {
                     onClicked: {
                         PageController.goToPage(PageEnum.PageSettingsAppSplitTunneling)
                     }
+                }
+
+                H3TextType {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 16
+
+                    visible: root.ruTrafficSupported
+                    text: qsTr("Russian traffic")
+                }
+
+                CaptionTextType {
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: 8
+
+                    visible: root.ruTrafficSupported
+                    text: qsTr("Bypass sends Russian traffic directly for masking. Strict Block drops it while VPN is on.")
+                }
+
+                RadioItemType {
+                    Layout.fillWidth: true
+
+                    visible: root.ruTrafficSupported
+                    checked: SettingsController.ruTrafficMode === 0
+                    text: qsTr("RU Bypass (Default)")
+
+                    onClicked: root.selectRuTrafficMode(0)
+                }
+
+                RadioItemType {
+                    Layout.fillWidth: true
+
+                    visible: root.ruTrafficSupported
+                    checked: SettingsController.ruTrafficMode === 1
+                    text: qsTr("Strict RU Block")
+
+                    onClicked: root.selectRuTrafficMode(1)
+                }
+
+                RadioItemType {
+                    Layout.fillWidth: true
+
+                    visible: root.ruTrafficSupported
+                    checked: SettingsController.ruTrafficMode === 2
+                    text: qsTr("Off")
+
+                    onClicked: root.selectRuTrafficMode(2)
                 }
 
                 ListItemType {

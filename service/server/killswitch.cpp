@@ -9,6 +9,7 @@
 #include "../client/core/utils/protocolEnum.h"
 #include "../client/core/protocols/protocolUtils.h"
 #include "../client/core/utils/constants/configKeys.h"
+#include "ru_bypass/ruTrafficMode.h"
 #include "../client/core/utils/constants/protocolConstants.h"
 #include "qjsonarray.h"
 #include "version.h"
@@ -264,6 +265,11 @@ bool KillSwitch::enablePeerTraffic(const QJsonObject &configStr) {
         }
     }
 
+    for (const QJsonValue &cidr : configStr.value(amnezia::ru_bypass::ruBlockCidrsKey).toArray()) {
+        if (cidr.isString())
+            config.m_ruBlockCidrs.append(cidr.toString());
+    }
+
     config.m_excludedAddresses.append(configStr.value("vpnServer").toString());
     if (splitTunnelType == 2) {
         for (auto v : splitTunnelSites) {
@@ -298,6 +304,37 @@ bool KillSwitch::enablePeerTraffic(const QJsonObject &configStr) {
 }
 
 bool KillSwitch::enableKillSwitch(const QJsonObject &configStr, int vpnAdapterIndex) {
+    QStringList ruBlock;
+    for (const QJsonValue &value : configStr.value(amnezia::ru_bypass::ruBlockCidrsKey).toArray()) {
+        if (value.isString())
+            ruBlock.append(value.toString());
+    }
+
+    if (configStr.value(amnezia::ru_bypass::ruBlockOnlyKey).toBool()) {
+        if (!std::all_of(ruBlock.cbegin(), ruBlock.cend(), isValidIpOrCidr)) {
+            qCritical() << "IPC: invalid IP/CIDR in ruBlockCidrs, rejecting ru block";
+            return false;
+        }
+#ifdef Q_OS_WIN
+        return WindowsFirewall::create(this)->blockAddressList(ruBlock);
+#endif
+#if defined(Q_OS_LINUX)
+        if (!LinuxFirewall::isInstalled())
+            LinuxFirewall::install();
+        LinuxFirewall::updateBlockNets(ruBlock);
+        LinuxFirewall::setAnchorEnabled(LinuxFirewall::IPv4, QStringLiteral("120.blockNets"), !ruBlock.isEmpty());
+        return true;
+#endif
+#if defined(Q_OS_MACOS)
+        if (!MacOSFirewall::isInstalled())
+            MacOSFirewall::install();
+        MacOSFirewall::setAnchorEnabled(QStringLiteral("120.blockNets"), !ruBlock.isEmpty());
+        MacOSFirewall::setAnchorTable(QStringLiteral("120.blockNets"), !ruBlock.isEmpty(), QStringLiteral("blocknets"), ruBlock);
+        return true;
+#endif
+        return true;
+    }
+
 #ifdef Q_OS_WIN
     if (configStr.value("splitTunnelType").toInt() != 0) {
         WindowsFirewall::create(this)->allowAllTraffic();
@@ -353,6 +390,14 @@ bool KillSwitch::enableKillSwitch(const QJsonObject &configStr, int vpnAdapterIn
         allownets.append(configStr.value("vpnServer").toString());
         for (auto v : splitTunnelSites) {
             allownets.append(v.toString());
+        }
+    }
+
+    if (!ruBlock.isEmpty()) {
+        blockNets = true;
+        for (const QString &cidr : ruBlock) {
+            if (!blocknets.contains(cidr))
+                blocknets.append(cidr);
         }
     }
 

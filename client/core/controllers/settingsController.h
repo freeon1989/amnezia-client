@@ -11,6 +11,7 @@
 #include "core/utils/commonStructs.h"
 #include "core/repositories/secureServersRepository.h"
 #include "core/repositories/secureAppSettingsRepository.h"
+#include "ru_bypass/ruTrafficMode.h"
 
 using namespace amnezia;
 
@@ -62,6 +63,9 @@ public:
 
     bool isAutoUpdateCheckEnabled() const;
     void toggleAutoUpdateCheckEnabled(bool enable);
+
+    ru_bypass::RuTrafficMode ruTrafficMode() const;
+    void setRuTrafficMode(ru_bypass::RuTrafficMode mode);
 
     bool isKillSwitchEnabled() const;
     void toggleKillSwitch(bool enable);

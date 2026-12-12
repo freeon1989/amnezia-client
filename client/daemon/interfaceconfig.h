@@ -39,6 +39,7 @@ class InterfaceConfig {
   QString m_persistentKeepalive;
   QList<IPAddress> m_allowedIPAddressRanges;
   QStringList m_excludedAddresses;
+  QStringList m_ruBlockCidrs;
   QStringList m_vpnDisabledApps;
   QStringList m_allowedDnsServers;
   bool m_killSwitchEnabled;

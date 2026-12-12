@@ -1,5 +1,7 @@
 #include "secureAppSettingsRepository.h"
 
+#include "ru_bypass/ruTrafficMode.h"
+
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -331,6 +333,16 @@ void SecureAppSettingsRepository::writeGatewayProxyUrls(const QString &cacheKey,
     }
 
     setValue(QStringLiteral("Conf/proxyUrls/") + cacheKey, proxyUrlsEncrypted);
+}
+
+amnezia::ru_bypass::RuTrafficMode SecureAppSettingsRepository::ruTrafficMode() const
+{
+    return amnezia::ru_bypass::modeFromStored(value(amnezia::ru_bypass::ruTrafficModeSettingsKey));
+}
+
+void SecureAppSettingsRepository::setRuTrafficMode(amnezia::ru_bypass::RuTrafficMode mode)
+{
+    setValue(amnezia::ru_bypass::ruTrafficModeSettingsKey, amnezia::ru_bypass::modeToStored(mode));
 }
 
 bool SecureAppSettingsRepository::isKillSwitchEnabled() const

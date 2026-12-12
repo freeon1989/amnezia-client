@@ -461,6 +461,28 @@ print('SONAME patch done.')
 endif()
 
 if(NOT ANDROID)
+    qt6_add_resources(RU_BYPASS_TEST_QRC
+        ../ru_bypass/ru_bypass.qrc
+    )
+
+    add_executable(test_ru_bypass
+        testRuTraffic.cpp
+        ../ru_bypass/ruTrafficCatalog.cpp
+        ../ru_bypass/ruTrafficPolicy.cpp
+        ../ru_bypass/ruTrafficSettings.cpp
+        ${RU_BYPASS_TEST_QRC}
+    )
+
+    target_link_libraries(test_ru_bypass PRIVATE
+        Qt6::Test
+        Qt6::Core
+        Qt6::Network
+    )
+
+    target_include_directories(test_ru_bypass PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
     add_subdirectory(selfHostedAdmin)
     add_subdirectory(api)
 endif()
@@ -492,6 +514,7 @@ if(NOT ANDROID)
     add_test(NAME ConnectionTest                   COMMAND test_connection)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
+    add_test(NAME RuTrafficTest                    COMMAND test_ru_bypass)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

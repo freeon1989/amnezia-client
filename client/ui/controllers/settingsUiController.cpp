@@ -1,5 +1,7 @@
 #include "settingsUiController.h"
 
+#include "ru_bypass/ruTrafficMode.h"
+
 #include <QDebug>
 #include <QStandardPaths>
 #include <QOperatingSystemVersion>
@@ -235,6 +237,21 @@ bool SettingsUiController::isCameraPresent()
 #else
     return false;
 #endif
+}
+
+int SettingsUiController::ruTrafficMode() const
+{
+    return static_cast<int>(m_settingsController->ruTrafficMode());
+}
+
+void SettingsUiController::setRuTrafficMode(int mode)
+{
+    const auto next = amnezia::ru_bypass::modeFromStored(mode);
+    if (next == m_settingsController->ruTrafficMode())
+        return;
+
+    m_settingsController->setRuTrafficMode(next);
+    emit ruTrafficModeChanged();
 }
 
 bool SettingsUiController::isKillSwitchEnabled()

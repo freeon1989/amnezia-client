@@ -1,9 +1,12 @@
 #include "vpnConnection.h"
 
+#include "ru_bypass/ruTrafficPolicy.h"
+
 #include <QDebug>
 #include <QEventLoop>
 #include <QFile>
 #include <QHostInfo>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
 #include <QSharedPointer>
@@ -144,7 +147,49 @@ void VpnConnection::onConnectionStateChanged(Vpn::ConnectionState state)
                     iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << dns1 << dns2);
 #endif
 
-                    if (m_appSettingsRepository->isSitesSplitTunnelingEnabled()) {
+#if !defined(Q_OS_MACOS) && !defined(MACOS_NE)
+                    const bool ruTrafficActive = m_appSettingsRepository->ruTrafficMode() != amnezia::ru_bypass::RuTrafficMode::Off;
+#else
+                    const bool ruTrafficActive = false;
+#endif
+                    if (ruTrafficActive && !m_vpnProtocol.isNull()) {
+                        const int effectiveRouteMode = m_vpnConfiguration.value(configKey::splitTunnelType).toInt();
+                        QStringList effectiveSites;
+                        const QJsonArray effectiveSiteValues = m_vpnConfiguration.value(configKey::splitTunnelSites).toArray();
+                        for (const QJsonValue &site : effectiveSiteValues) {
+                            if (site.isString())
+                                effectiveSites.append(site.toString());
+                        }
+
+                        if (effectiveRouteMode == static_cast<int>(amnezia::RouteMode::VpnOnlyForwardSites)) {
+                            iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0"));
+                            QTimer::singleShot(1000, this, [this, effectiveSites]() {
+                                if (m_vpnProtocol.isNull())
+                                    return;
+                                IpcClient::withInterface([this, effectiveSites](QSharedPointer<IpcInterfaceReplica> routeIface) {
+                                    routeIface->routeAddList(m_vpnProtocol->vpnGateway(), effectiveSites);
+                                });
+                            });
+                        } else if (effectiveRouteMode == static_cast<int>(amnezia::RouteMode::VpnAllExceptSites)) {
+                            iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0"));
+                            iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0/1"));
+                            iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("128.0.0.0/1"));
+                            iface->routeAddList(m_vpnProtocol->routeGateway(), QStringList() << remoteAddress());
+                            iface->routeAddList(m_vpnProtocol->routeGateway(), effectiveSites);
+                        }
+
+#if !defined(Q_OS_WIN)
+                        if (!m_appSettingsRepository->isKillSwitchEnabled()) {
+                            const QJsonArray blockCidrs = m_vpnConfiguration.value(amnezia::ru_bypass::ruBlockCidrsKey).toArray();
+                            if (!blockCidrs.isEmpty()) {
+                                QJsonObject blockConfig;
+                                blockConfig.insert(amnezia::ru_bypass::ruBlockOnlyKey, true);
+                                blockConfig.insert(amnezia::ru_bypass::ruBlockCidrsKey, blockCidrs);
+                                iface->enableKillSwitch(blockConfig, 0);
+                            }
+                        }
+#endif
+                    } else if (m_appSettingsRepository->isSitesSplitTunnelingEnabled()) {
                         iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << "0.0.0.0");
                         RouteMode routeMode = m_appSettingsRepository->routeMode();
                         if (routeMode == amnezia::RouteMode::VpnOnlyForwardSites) {
@@ -494,9 +539,6 @@ void VpnConnection::appendSplitTunnelingConfig()
         }
     }
 
-    m_vpnConfiguration.insert(configKey::splitTunnelType, routeMode);
-    m_vpnConfiguration.insert(configKey::splitTunnelSites, sitesJsonArray);
-
     amnezia::AppsRouteMode appsRouteMode = amnezia::AppsRouteMode::VpnAllApps;
     QJsonArray appsJsonArray;
     if (m_appSettingsRepository->isAppsSplitTunnelingEnabled()) {
@@ -512,7 +554,37 @@ void VpnConnection::appendSplitTunnelingConfig()
         }
     }
 
-    m_vpnConfiguration.insert(configKey::appSplitTunnelType, appsRouteMode);
+#if !defined(Q_OS_IOS) && !defined(Q_OS_MACOS) && !defined(MACOS_NE)
+    amnezia::ru_bypass::RuSplitTunnelRequest ruRequest;
+    ruRequest.mode = m_appSettingsRepository->ruTrafficMode();
+    ruRequest.routeMode = static_cast<int>(routeMode);
+    for (const QJsonValue &site : sitesJsonArray)
+        ruRequest.sites.append(site.toString());
+    ruRequest.appsRouteMode = static_cast<int>(appsRouteMode);
+    for (const QJsonValue &app : appsJsonArray)
+        ruRequest.apps.append(app.toString());
+    ruRequest.allowSiteSplit = allowSiteBasedSplitTunneling;
+#if defined(Q_OS_ANDROID)
+    ruRequest.mergeAndroidPackages = true;
+    ruRequest.excludeCidrsWhenStrict = false;
+#else
+    ruRequest.mergeAndroidPackages = false;
+    ruRequest.excludeCidrsWhenStrict = true;
+#endif
+    ruRequest.vpnEndpoint = m_remoteAddress;
+
+    const amnezia::ru_bypass::RuSplitTunnelResult ruTraffic = amnezia::ru_bypass::applyRuTraffic(ruRequest);
+    routeMode = static_cast<amnezia::RouteMode>(ruTraffic.routeMode);
+    sitesJsonArray = QJsonArray::fromStringList(ruTraffic.sites);
+    appsRouteMode = static_cast<amnezia::AppsRouteMode>(ruTraffic.appsRouteMode);
+    appsJsonArray = QJsonArray::fromStringList(ruTraffic.apps);
+    m_vpnConfiguration.insert(amnezia::ru_bypass::ruBypassCidrsKey, QJsonArray::fromStringList(ruTraffic.bypassCidrs));
+    m_vpnConfiguration.insert(amnezia::ru_bypass::ruBlockCidrsKey, QJsonArray::fromStringList(ruTraffic.blockCidrs));
+#endif
+
+    m_vpnConfiguration.insert(configKey::splitTunnelType, static_cast<int>(routeMode));
+    m_vpnConfiguration.insert(configKey::splitTunnelSites, sitesJsonArray);
+    m_vpnConfiguration.insert(configKey::appSplitTunnelType, static_cast<int>(appsRouteMode));
     m_vpnConfiguration.insert(configKey::splitTunnelApps, appsJsonArray);
 
     qDebug() << QString("Site split tunneling is %1, route mode is %2")

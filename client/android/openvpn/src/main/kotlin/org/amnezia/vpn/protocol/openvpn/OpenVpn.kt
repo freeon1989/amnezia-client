@@ -73,6 +73,7 @@ open class OpenVpn : Protocol() {
                 configPluggableTransport(configBuilder, config)
                 configBuilder.configSplitTunneling(config)
                 configBuilder.configAppSplitTunneling(config)
+                configBuilder.configRuTraffic(config)
 
                 scope.launch {
                     val status = client.connect()

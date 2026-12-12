@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/ru_bypass">
+        <file>data/ru_cidrs.txt</file>
+        <file>data/ru_domains.txt</file>
+        <file>data/ru_android_packages.txt</file>
+    </qresource>
+</RCC>

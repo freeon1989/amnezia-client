@@ -86,6 +86,7 @@ class Xray : Protocol() {
         ensureInboundAuth(xrayJsonConfig)
         val xrayConfig = parseConfig(config, xrayJsonConfig)
 
+        sinkholeRuNetworks(xrayJsonConfig, config)
         var xrayJsonConfigString = xrayJsonConfig.toString()
         config.getString("hostName").let { hostName ->
             val ipAddress = parseInetAddress(hostName).ip
@@ -136,7 +137,34 @@ class Xray : Protocol() {
 
             configSplitTunneling(config)
             configAppSplitTunneling(config)
+            configRuTraffic(config)
         }
+    }
+
+    private fun sinkholeRuNetworks(xrayJsonConfig: JSONObject, config: JSONObject) {
+        val block = config.optJSONArray("ruBlockCidrs") ?: return
+        if (block.length() == 0) return
+
+        val routing = xrayJsonConfig.optJSONObject("routing") ?: JSONObject().also {
+            xrayJsonConfig.put("routing", it)
+        }
+        val rules = routing.optJSONArray("rules") ?: JSONArray().also { routing.put("rules", it) }
+        val addresses = JSONArray()
+        for (i in 0 until block.length())
+            addresses.put(block.getString(i))
+        val rule = JSONObject()
+            .put("type", "field")
+            .put("ip", addresses)
+            .put("outboundTag", "ru-block")
+        val updated = JSONArray().put(rule)
+        for (i in 0 until rules.length())
+            updated.put(rules.get(i))
+        routing.put("rules", updated)
+
+        val outbounds = xrayJsonConfig.optJSONArray("outbounds") ?: JSONArray().also {
+            xrayJsonConfig.put("outbounds", it)
+        }
+        outbounds.put(JSONObject().put("protocol", "blackhole").put("tag", "ru-block"))
     }
 
     private fun start(config: XrayConfig, configJson: String, vpnBuilder: Builder, protect: (Int) -> Boolean) {
