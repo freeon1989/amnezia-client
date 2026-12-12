@@ -311,6 +311,9 @@ jobs:
         chmod 600 "${keystore}"
         echo "QT_ANDROID_KEYSTORE_PATH=${keystore}" >> "${GITHUB_ENV}"
 
+    - name: Install Ninja
+      run: sudo apt-get update && sudo apt-get install -y ninja-build
+
     - name: Build project
       shell: bash
       env:
@@ -525,7 +528,7 @@ jobs:
         if: matrix.filter == 'XrayCoreAcceptsTest'
         shell: bash
         run: |
-          XRAY_RELEASE=$(sed -n 's/^ARG XRAY_RELEASE="\(.*\)"/\1/p' client/server_scripts/xray/Dockerfile)
+          XRAY_RELEASE=v26.7.28
           curl -fsSL -o "$RUNNER_TEMP/xray.zip" \
             "https://github.com/XTLS/Xray-core/releases/download/${XRAY_RELEASE}/Xray-linux-64.zip"
           unzip -q -o "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
@@ -644,7 +647,7 @@ jobs:
         if: matrix.filter == 'XrayCoreAcceptsTest'
         shell: pwsh
         run: |
-          $release = (Select-String -Path client/server_scripts/xray/Dockerfile -Pattern '^ARG XRAY_RELEASE="(.*)"').Matches[0].Groups[1].Value
+          $release = "v26.7.28"
           $zip = Join-Path $env:RUNNER_TEMP "xray.zip"
           $dir = Join-Path $env:RUNNER_TEMP "xray"
           Invoke-WebRequest -Uri "https://github.com/XTLS/Xray-core/releases/download/$release/Xray-windows-64.zip" -OutFile $zip
