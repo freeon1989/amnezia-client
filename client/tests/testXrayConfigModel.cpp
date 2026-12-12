@@ -171,7 +171,7 @@ void TestXrayConfigModel::deviceOnlyEditStaysLocal()
                       issued(baseConfig(flowCase ? "raw" : "xhttp", "reality", flowCase ? "xtls-rprx-vision" : "")));
 
     if (edit == QLatin1String("fingerprint"))
-        model.setFingerprint("firefox");
+        model.setFingerprint("chrome");
     else if (edit == QLatin1String("method"))
         model.setXhttpUplinkMethod("PATCH");
     else if (edit == QLatin1String("chunk"))
@@ -294,7 +294,7 @@ void TestXrayConfigModel::deviceOnlyEditWithBrokenNativeDropsClientConfig()
     XrayConfigModel model;
     const QString broken = QStringLiteral(R"({"outbounds":[{"protocol":"vless","settings":{}}]})");
     model.updateModel(DockerContainer::Xray, withNative(baseConfig("xhttp", "reality", ""), broken));
-    model.setFingerprint("firefox");
+    model.setFingerprint("chrome");
 
     QVERIFY2(!model.getProtocolConfig().hasClientConfig(),
              "a native config that cannot be rebuilt must be dropped so the server issues a fresh one");
@@ -307,7 +307,7 @@ void TestXrayConfigModel::unsavedChangesFollowEdits()
     QVERIFY(!model.hasUnsavedChanges());
 
     const QString original = model.fingerprint();
-    model.setFingerprint("firefox");
+    model.setFingerprint("chrome");
     QVERIFY(model.hasUnsavedChanges());
     model.setFingerprint(original);
     QVERIFY(!model.hasUnsavedChanges());
