@@ -93,6 +93,8 @@ namespace PageLoader
         PageSettingsLanguage,
 
         PageUpdate,
+
+        PageMonitorDevices,
     };
     Q_ENUM_NS(PageEnum)
 

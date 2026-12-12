@@ -27,6 +27,7 @@
 #include "version.h"
 #include "core/utils/appUiConfig.h"
 #include "country_theme/countryThemeController.h"
+#include "monitor_integration/monitorClient.h"
 
 #include "platforms/ios/QRCodeReaderBase.h"
 #ifdef Q_OS_IOS
@@ -176,6 +177,10 @@ void AmneziaApplication::init()
             [this](const QString &key, const QVariant &fallback) { return m_settings->value(key, fallback); },
             [this](const QString &key, const QVariant &value) { m_settings->setValue(key, value); }, m_nam, this);
     m_engine->rootContext()->setContextProperty(QStringLiteral("CountryThemeController"), countryThemeController);
+    if (m_coreController && m_coreController->monitorController()) {
+        connect(countryThemeController, &amnezia::country_theme::CountryThemeController::pinChanged,
+                m_coreController->monitorController(), &amnezia::monitor::MonitorController::syncPinnedTheme);
+    }
 
     if (m_parser.isSet(m_optImport)) {
         const QString data = m_parser.value(m_optImport);

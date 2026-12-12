@@ -91,6 +91,11 @@
 
 class CoreSignalHandlers;
 
+namespace amnezia::monitor
+{
+class MonitorController;
+}
+
 class CoreController : public QObject
 {
     Q_OBJECT
@@ -102,6 +107,7 @@ public:
                             bool skipPlatformControllerInit = false);
 
     PageController* pageController() const;
+    amnezia::monitor::MonitorController* monitorController() const;
     void setQmlRoot();
     void checkForAppUpdates();
 
@@ -211,6 +217,7 @@ private:
     ConnectionController* m_connectionController;
     SettingsController* m_settingsController;
     LocalProxyController* m_localProxyController;
+    amnezia::monitor::MonitorController* m_monitorController = nullptr;
 
     ContainersModel* m_containersModel;
     ContainersModel* m_defaultServerContainersModel;
