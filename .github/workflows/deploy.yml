@@ -86,14 +86,14 @@ jobs:
     - name: 'Upload installer artifact'
       uses: actions/upload-artifact@v7
       with:
-        path: deploy/build/AmneziaVPN_*_linux_x64.run
+        path: deploy/build/FreeonVPN_*_linux_x64.run
         archive: false
         retention-days: 7
 
     - name: 'Upload translations artifact'
       uses: actions/upload-artifact@v4
       with:
-        name: AmneziaVPN_translations
+        name: FreeonVPN_translations
         path: client/translations
         retention-days: 7
 
@@ -184,14 +184,14 @@ jobs:
     - name: 'Upload WIX installer artifact'
       uses: actions/upload-artifact@v7
       with:
-        path: deploy/build/AmneziaVPN_*_windows_x64.msi
+        path: deploy/build/FreeonVPN_*_windows_x64.msi
         archive: false
         retention-days: 7
       
     - name: 'Upload IFW installer artifact'
       uses: actions/upload-artifact@v7
       with:
-        path: deploy/build/AmneziaVPN_*_windows_x64.exe
+        path: deploy/build/FreeonVPN_*_windows_x64.exe
         archive: false
         retention-days: 7
 
@@ -399,14 +399,14 @@ jobs:
           exit 1
         fi
         mkdir -p deploy/artifacts
-        cp "${selected}" deploy/artifacts/AmneziaVPN_arm64-v8a.apk
+        cp "${selected}" deploy/artifacts/FreeonVPN_arm64-v8a.apk
         echo "Signed APK: ${selected}"
 
     - name: Upload signed APK
       uses: actions/upload-artifact@v7
       with:
-        name: AmneziaVPN_arm64-v8a
-        path: deploy/artifacts/AmneziaVPN_arm64-v8a.apk
+        name: FreeonVPN_arm64-v8a
+        path: deploy/artifacts/FreeonVPN_arm64-v8a.apk
         archive: false
         if-no-files-found: error
         retention-days: 7
