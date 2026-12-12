@@ -9,7 +9,10 @@ namespace amnezia::ru_bypass
     class RuTrafficCatalog
     {
     public:
-        static const QStringList &cidrs();
+        static QStringList cidrs();
+        static QStringList builtinCidrs();
+        static void replaceCidrs(QStringList cidrs);
+        static void clearCidrOverride();
         static const QStringList &domains();
         static const QStringList &domainSuffixes();
         static const QStringList &androidPackages();

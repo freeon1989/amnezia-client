@@ -1,0 +1,87 @@
+name: Update RU subnets
+
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - dev
+
+concurrency:
+  group: ru-subnets-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get sources
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Test subnet updater
+        run: python -m unittest discover -s scripts/tests -v
+
+  update:
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get sources
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build the subnet list
+        run: python scripts/update_ru_subnets.py --output-dir "${RUNNER_TEMP}/ru-subnets-out"
+
+      - name: Publish ru-subnets-data
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/ru-subnets-out"
+          DATA="${RUNNER_TEMP}/ru-subnets-data"
+          NEW_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["sha256"])' "${OUT}/ru-subnets.json")"
+
+          git fetch origin ru-subnets-data || true
+          if git show-ref --verify --quiet refs/remotes/origin/ru-subnets-data \
+              && git cat-file -e origin/ru-subnets-data:ru-subnets.json; then
+            OLD_SHA="$(git show origin/ru-subnets-data:ru-subnets.json | python -c 'import json,sys; print(json.load(sys.stdin).get("sha256", ""))')"
+            if [ "${OLD_SHA}" = "${NEW_SHA}" ]; then
+              echo "RU subnet list unchanged"
+              exit 0
+            fi
+            git worktree add --detach "${DATA}" origin/ru-subnets-data
+            git -C "${DATA}" checkout -B ru-subnets-data
+          else
+            git worktree add --detach "${DATA}" HEAD
+            git -C "${DATA}" checkout --orphan ru-subnets-data
+            git -C "${DATA}" read-tree --empty
+          fi
+
+          cp "${OUT}/ru-subnets.txt" "${OUT}/ru-subnets.json" "${DATA}/"
+          git -C "${DATA}" add -- ru-subnets.txt ru-subnets.json
+          if git -C "${DATA}" diff --cached --quiet; then
+            echo "RU subnet list unchanged"
+            exit 0
+          fi
+          git -C "${DATA}" \
+            -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(ru-subnets): update RU IPv4 allocations"
+          git -C "${DATA}" push origin HEAD:ru-subnets-data

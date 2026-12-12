@@ -256,6 +256,9 @@ void CoreController::initControllers()
 
     m_updateUiController = new UpdateUiController(m_updateController, this);
     setQmlContextProperty("UpdateController", m_updateUiController);
+
+    m_ruSubnetUpdater = new amnezia::ru_bypass::RuSubnetUpdater(this);
+    setQmlContextProperty(QStringLiteral("RuSubnetUpdater"), m_ruSubnetUpdater);
 }
 
 void CoreController::initAndroidController()
@@ -314,6 +317,12 @@ void CoreController::initSignalHandlers()
         m_apiNewsUiController->fetchNews(false);
     }
 
+}
+
+void CoreController::startRuSubnetUpdates()
+{
+    if (m_ruSubnetUpdater)
+        m_ruSubnetUpdater->start();
 }
 
 void CoreController::checkForAppUpdates()

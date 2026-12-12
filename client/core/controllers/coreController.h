@@ -48,6 +48,7 @@
 #include "core/controllers/localProxyController.h"
 #include "core/controllers/connectionController.h"
 #include "core/controllers/updateController.h"
+#include "ru_bypass/ruSubnetUpdater.h"
 
 #include "core/repositories/secureServersRepository.h"
 #include "core/repositories/secureAppSettingsRepository.h"
@@ -104,6 +105,7 @@ public:
     PageController* pageController() const;
     void setQmlRoot();
     void checkForAppUpdates();
+    void startRuSubnetUpdates();
 
     void openConnectionByIndex(int serverIndex);
     void importConfigFromData(const QString &data);
@@ -206,6 +208,7 @@ private:
     StorePurchaseController* m_storePurchaseController;
     NewsController* m_newsController;
     UpdateController* m_updateController;
+    amnezia::ru_bypass::RuSubnetUpdater* m_ruSubnetUpdater = nullptr;
     InstallController* m_installController;
     ExportController* m_exportController;
     ConnectionController* m_connectionController;

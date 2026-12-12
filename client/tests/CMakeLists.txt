@@ -471,6 +471,8 @@ if(NOT ANDROID)
         ../ru_bypass/ruTrafficCatalog.cpp
         ../ru_bypass/ruTrafficPolicy.cpp
         ../ru_bypass/ruTrafficSettings.cpp
+        ../ru_bypass/ruSubnetList.cpp
+        ../ru_bypass/ruSubnetUpdater.cpp
         ${RU_BYPASS_TEST_QRC}
     )
 
