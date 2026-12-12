@@ -1,0 +1,1400 @@
+{
+  "themes": [
+    {
+      "code": "default",
+      "nameRu": "Amnezia",
+      "nameEn": "Amnezia",
+      "accent": "#a855f7",
+      "accent2": "#22d3ee",
+      "glow": "#8ca855f7",
+      "background": "qrc:/country_theme/backgrounds/bg_default.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_default.png",
+      "flag": "",
+      "keywords": [],
+      "gallery": false
+    },
+    {
+      "code": "se",
+      "nameRu": "Швеция",
+      "nameEn": "Sweden",
+      "accent": "#1e8fe0",
+      "accent2": "#fecc02",
+      "glow": "#8c1e8fe0",
+      "background": "qrc:/country_theme/backgrounds/bg_se.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_se.png",
+      "flag": "qrc:/country_theme/flags/se.png",
+      "keywords": [
+        "svecia",
+        "sweden",
+        "swe",
+        "stockholm",
+        "швец",
+        "стокгольм",
+        "se"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "us",
+      "nameRu": "США",
+      "nameEn": "United States",
+      "accent": "#5b6cff",
+      "accent2": "#ff4d5e",
+      "glow": "#8c5b6cff",
+      "background": "qrc:/country_theme/backgrounds/bg_us.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_us.png",
+      "flag": "qrc:/country_theme/flags/us.png",
+      "keywords": [
+        "usa",
+        "united states",
+        "america",
+        "new york",
+        "nyc",
+        "charlotte",
+        "los angeles",
+        "chicago",
+        "dallas",
+        "miami",
+        "сша",
+        "америк",
+        "нью-йорк",
+        "шарлотт",
+        "лос-анджелес",
+        "чикаго",
+        "даллас",
+        "майами",
+        "us"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "at",
+      "nameRu": "Австрия",
+      "nameEn": "Austria",
+      "accent": "#ef3346",
+      "accent2": "#ffffff",
+      "glow": "#80ef3346",
+      "background": "qrc:/country_theme/backgrounds/bg_at.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_at.png",
+      "flag": "qrc:/country_theme/flags/at.png",
+      "keywords": [
+        "vena",
+        "vienna",
+        "wien",
+        "austria",
+        "вена",
+        "австри",
+        "at"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "kz",
+      "nameRu": "Казахстан",
+      "nameEn": "Kazakhstan",
+      "accent": "#00c2e0",
+      "accent2": "#fec50c",
+      "glow": "#8c00c2e0",
+      "background": "qrc:/country_theme/backgrounds/bg_kz.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_kz.png",
+      "flag": "qrc:/country_theme/flags/kz.png",
+      "keywords": [
+        "kazahi",
+        "kazakh",
+        "almaty",
+        "astana",
+        "казах",
+        "алматы",
+        "астана",
+        "kz"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "nl",
+      "nameRu": "Нидерланды",
+      "nameEn": "Netherlands",
+      "accent": "#ff7f00",
+      "accent2": "#3a6fd8",
+      "glow": "#80ff7f00",
+      "background": "qrc:/country_theme/backgrounds/bg_nl.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_nl.png",
+      "flag": "qrc:/country_theme/flags/nl.png",
+      "keywords": [
+        "amsterdam",
+        "netherlands",
+        "holland",
+        "dutch",
+        "амстердам",
+        "нидерланд",
+        "голланд",
+        "nl"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ru",
+      "nameRu": "Россия",
+      "nameEn": "Russia",
+      "accent": "#2f6bff",
+      "accent2": "#ff4b3e",
+      "glow": "#8c2f6bff",
+      "background": "qrc:/country_theme/backgrounds/bg_ru.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ru.png",
+      "flag": "qrc:/country_theme/flags/ru.png",
+      "keywords": [
+        "piter",
+        "spb",
+        "petersburg",
+        "moscow",
+        "moskva",
+        "russia",
+        "питер",
+        "спб",
+        "петербург",
+        "москва",
+        "росси",
+        "ru"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "pl",
+      "nameRu": "Польша",
+      "nameEn": "Poland",
+      "accent": "#e8213f",
+      "accent2": "#ffffff",
+      "glow": "#80e8213f",
+      "background": "qrc:/country_theme/backgrounds/bg_pl.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_pl.png",
+      "flag": "qrc:/country_theme/flags/pl.png",
+      "keywords": [
+        "poland",
+        "polska",
+        "warsaw",
+        "warszawa",
+        "krakow",
+        "польш",
+        "варшав",
+        "краков",
+        "pl"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "de",
+      "nameRu": "Германия",
+      "nameEn": "Germany",
+      "accent": "#ff2a2a",
+      "accent2": "#ffce00",
+      "glow": "#73ffce00",
+      "background": "qrc:/country_theme/backgrounds/bg_de.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_de.png",
+      "flag": "qrc:/country_theme/flags/de.png",
+      "keywords": [
+        "germany",
+        "deutschland",
+        "frankfurt",
+        "berlin",
+        "munich",
+        "falkenstein",
+        "nuremberg",
+        "герман",
+        "франкфурт",
+        "берлин",
+        "мюнхен",
+        "фалькенштайн",
+        "нюрнберг",
+        "de"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "fr",
+      "nameRu": "Франция",
+      "nameEn": "France",
+      "accent": "#2f6fe0",
+      "accent2": "#ef4135",
+      "glow": "#8c2f6fe0",
+      "background": "qrc:/country_theme/backgrounds/bg_fr.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_fr.png",
+      "flag": "qrc:/country_theme/flags/fr.png",
+      "keywords": [
+        "france",
+        "paris",
+        "marseille",
+        "франци",
+        "париж",
+        "марсел",
+        "fr"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "gb",
+      "nameRu": "Великобритания",
+      "nameEn": "United Kingdom",
+      "accent": "#3a5bd9",
+      "accent2": "#e0263f",
+      "glow": "#8c3a5bd9",
+      "background": "qrc:/country_theme/backgrounds/bg_gb.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_gb.png",
+      "flag": "qrc:/country_theme/flags/gb.png",
+      "keywords": [
+        "united kingdom",
+        "england",
+        "britain",
+        "london",
+        "manchester",
+        "uk",
+        "великобритан",
+        "англи",
+        "британ",
+        "лондон",
+        "манчестер",
+        "gb"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "fi",
+      "nameRu": "Финляндия",
+      "nameEn": "Finland",
+      "accent": "#3c7ff0",
+      "accent2": "#e8f1ff",
+      "glow": "#803c7ff0",
+      "background": "qrc:/country_theme/backgrounds/bg_fi.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_fi.png",
+      "flag": "qrc:/country_theme/flags/fi.png",
+      "keywords": [
+        "finland",
+        "suomi",
+        "helsinki",
+        "финлянд",
+        "хельсинки",
+        "fi"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "in",
+      "nameRu": "Индия",
+      "nameEn": "India",
+      "accent": "#ff9933",
+      "accent2": "#1fae3a",
+      "glow": "#80ff9933",
+      "background": "qrc:/country_theme/backgrounds/bg_in.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_in.png",
+      "flag": "qrc:/country_theme/flags/in.png",
+      "keywords": [
+        "india",
+        "mumbai",
+        "bangalore",
+        "delhi",
+        "chennai",
+        "индия",
+        "индии",
+        "мумба",
+        "бангалор",
+        "дели",
+        "ченна",
+        "in"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "il",
+      "nameRu": "Израиль",
+      "nameEn": "Israel",
+      "accent": "#2f63e8",
+      "accent2": "#e8f0ff",
+      "glow": "#8c2f63e8",
+      "background": "qrc:/country_theme/backgrounds/bg_il.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_il.png",
+      "flag": "qrc:/country_theme/flags/il.png",
+      "keywords": [
+        "israel",
+        "tel aviv",
+        "jerusalem",
+        "израил",
+        "тель-авив",
+        "иерусалим",
+        "il"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "hk",
+      "nameRu": "Гонконг",
+      "nameEn": "Hong Kong",
+      "accent": "#e8301a",
+      "accent2": "#ffffff",
+      "glow": "#8ce8301a",
+      "background": "qrc:/country_theme/backgrounds/bg_hk.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_hk.png",
+      "flag": "qrc:/country_theme/flags/hk.png",
+      "keywords": [
+        "hong kong",
+        "hongkong",
+        "гонконг",
+        "hk"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "gl",
+      "nameRu": "Гренландия",
+      "nameEn": "Greenland",
+      "accent": "#e8364a",
+      "accent2": "#ffffff",
+      "glow": "#80e8364a",
+      "background": "qrc:/country_theme/backgrounds/bg_gl.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_gl.png",
+      "flag": "qrc:/country_theme/flags/gl.png",
+      "keywords": [
+        "greenland",
+        "nuuk",
+        "гренланд",
+        "нуук",
+        "gl"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "dk",
+      "nameRu": "Дания",
+      "nameEn": "Denmark",
+      "accent": "#e8304a",
+      "accent2": "#ffffff",
+      "glow": "#80e8304a",
+      "background": "qrc:/country_theme/backgrounds/bg_dk.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_dk.png",
+      "flag": "qrc:/country_theme/flags/dk.png",
+      "keywords": [
+        "denmark",
+        "danmark",
+        "copenhagen",
+        "копенгаген",
+        "dk"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "no",
+      "nameRu": "Норвегия",
+      "nameEn": "Norway",
+      "accent": "#e8304a",
+      "accent2": "#3a6be8",
+      "glow": "#80e8304a",
+      "background": "qrc:/country_theme/backgrounds/bg_no.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_no.png",
+      "flag": "qrc:/country_theme/flags/no.png",
+      "keywords": [
+        "norway",
+        "norge",
+        "oslo",
+        "норвег",
+        "осло",
+        "no"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ee",
+      "nameRu": "Эстония",
+      "nameEn": "Estonia",
+      "accent": "#2f8fff",
+      "accent2": "#e8f0ff",
+      "glow": "#802f8fff",
+      "background": "qrc:/country_theme/backgrounds/bg_ee.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ee.png",
+      "flag": "qrc:/country_theme/flags/ee.png",
+      "keywords": [
+        "estonia",
+        "tallinn",
+        "эстони",
+        "таллин",
+        "ee"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "be",
+      "nameRu": "Бельгия",
+      "nameEn": "Belgium",
+      "accent": "#ffd90c",
+      "accent2": "#ef3340",
+      "glow": "#80ffd90c",
+      "background": "qrc:/country_theme/backgrounds/bg_be.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_be.png",
+      "flag": "qrc:/country_theme/flags/be.png",
+      "keywords": [
+        "belgium",
+        "brussels",
+        "бельги",
+        "брюссел",
+        "be"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ie",
+      "nameRu": "Ирландия",
+      "nameEn": "Ireland",
+      "accent": "#22c066",
+      "accent2": "#ff8a3d",
+      "glow": "#8022c066",
+      "background": "qrc:/country_theme/backgrounds/bg_ie.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ie.png",
+      "flag": "qrc:/country_theme/flags/ie.png",
+      "keywords": [
+        "ireland",
+        "dublin",
+        "ирланд",
+        "дублин",
+        "ie"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "lu",
+      "nameRu": "Люксембург",
+      "nameEn": "Luxembourg",
+      "accent": "#00a3e0",
+      "accent2": "#ef3340",
+      "glow": "#8000a3e0",
+      "background": "qrc:/country_theme/backgrounds/bg_lu.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_lu.png",
+      "flag": "qrc:/country_theme/flags/lu.png",
+      "keywords": [
+        "luxembourg",
+        "люксембург",
+        "lu"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ch",
+      "nameRu": "Швейцария",
+      "nameEn": "Switzerland",
+      "accent": "#ff2a2a",
+      "accent2": "#ffffff",
+      "glow": "#80ff2a2a",
+      "background": "qrc:/country_theme/backgrounds/bg_ch.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ch.png",
+      "flag": "qrc:/country_theme/flags/ch.png",
+      "keywords": [
+        "switzerland",
+        "swiss",
+        "zurich",
+        "geneva",
+        "швейцар",
+        "цюрих",
+        "женев",
+        "ch"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "bg",
+      "nameRu": "Болгария",
+      "nameEn": "Bulgaria",
+      "accent": "#00b070",
+      "accent2": "#e8364a",
+      "glow": "#8000b070",
+      "background": "qrc:/country_theme/backgrounds/bg_bg.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_bg.png",
+      "flag": "qrc:/country_theme/flags/bg.png",
+      "keywords": [
+        "bulgaria",
+        "sofia",
+        "болгари",
+        "софия",
+        "bg"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "hu",
+      "nameRu": "Венгрия",
+      "nameEn": "Hungary",
+      "accent": "#e8364a",
+      "accent2": "#2fbf6a",
+      "glow": "#80e8364a",
+      "background": "qrc:/country_theme/backgrounds/bg_hu.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_hu.png",
+      "flag": "qrc:/country_theme/flags/hu.png",
+      "keywords": [
+        "hungary",
+        "budapest",
+        "венгри",
+        "будапешт",
+        "hu"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "md",
+      "nameRu": "Молдова",
+      "nameEn": "Moldova",
+      "accent": "#2f6be8",
+      "accent2": "#ffd200",
+      "glow": "#802f6be8",
+      "background": "qrc:/country_theme/backgrounds/bg_md.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_md.png",
+      "flag": "qrc:/country_theme/flags/md.png",
+      "keywords": [
+        "moldova",
+        "chisinau",
+        "молдов",
+        "кишин",
+        "md"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ro",
+      "nameRu": "Румыния",
+      "nameEn": "Romania",
+      "accent": "#2f5be8",
+      "accent2": "#fcd116",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_ro.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ro.png",
+      "flag": "qrc:/country_theme/flags/ro.png",
+      "keywords": [
+        "romania",
+        "bucharest",
+        "румыни",
+        "бухарест",
+        "ro"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "sk",
+      "nameRu": "Словакия",
+      "nameEn": "Slovakia",
+      "accent": "#2f5be8",
+      "accent2": "#ee1c25",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_sk.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_sk.png",
+      "flag": "qrc:/country_theme/flags/sk.png",
+      "keywords": [
+        "slovakia",
+        "bratislava",
+        "словаки",
+        "братислав",
+        "sk"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ua",
+      "nameRu": "Украина",
+      "nameEn": "Ukraine",
+      "accent": "#2f7bff",
+      "accent2": "#ffd500",
+      "glow": "#802f7bff",
+      "background": "qrc:/country_theme/backgrounds/bg_ua.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ua.png",
+      "flag": "qrc:/country_theme/flags/ua.png",
+      "keywords": [
+        "ukraine",
+        "kyiv",
+        "kiev",
+        "украин",
+        "киев",
+        "ua"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "cz",
+      "nameRu": "Чехия",
+      "nameEn": "Czechia",
+      "accent": "#2f6be8",
+      "accent2": "#e8364a",
+      "glow": "#802f6be8",
+      "background": "qrc:/country_theme/backgrounds/bg_cz.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_cz.png",
+      "flag": "qrc:/country_theme/flags/cz.png",
+      "keywords": [
+        "czech",
+        "prague",
+        "praha",
+        "чехи",
+        "прага",
+        "cz"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "al",
+      "nameRu": "Албания",
+      "nameEn": "Albania",
+      "accent": "#e41e20",
+      "accent2": "#ffd23f",
+      "glow": "#80e41e20",
+      "background": "qrc:/country_theme/backgrounds/bg_al.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_al.png",
+      "flag": "qrc:/country_theme/flags/al.png",
+      "keywords": [
+        "albania",
+        "tirana",
+        "албани",
+        "тиран",
+        "al"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "gr",
+      "nameRu": "Греция",
+      "nameEn": "Greece",
+      "accent": "#2f7bff",
+      "accent2": "#ffffff",
+      "glow": "#802f7bff",
+      "background": "qrc:/country_theme/backgrounds/bg_gr.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_gr.png",
+      "flag": "qrc:/country_theme/flags/gr.png",
+      "keywords": [
+        "greece",
+        "athens",
+        "греци",
+        "афин",
+        "gr"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "es",
+      "nameRu": "Испания",
+      "nameEn": "Spain",
+      "accent": "#ef2a39",
+      "accent2": "#ffc400",
+      "glow": "#80ef2a39",
+      "background": "qrc:/country_theme/backgrounds/bg_es.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_es.png",
+      "flag": "qrc:/country_theme/flags/es.png",
+      "keywords": [
+        "spain",
+        "madrid",
+        "barcelona",
+        "испани",
+        "мадрид",
+        "барселон",
+        "es"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "it",
+      "nameRu": "Италия",
+      "nameEn": "Italy",
+      "accent": "#22b860",
+      "accent2": "#ef3340",
+      "glow": "#8022b860",
+      "background": "qrc:/country_theme/backgrounds/bg_it.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_it.png",
+      "flag": "qrc:/country_theme/flags/it.png",
+      "keywords": [
+        "italy",
+        "milan",
+        "rome",
+        "итали",
+        "милан",
+        "рим",
+        "it"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "cy",
+      "nameRu": "Кипр",
+      "nameEn": "Cyprus",
+      "accent": "#e8932a",
+      "accent2": "#2fae5a",
+      "glow": "#80e8932a",
+      "background": "qrc:/country_theme/backgrounds/bg_cy.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_cy.png",
+      "flag": "qrc:/country_theme/flags/cy.png",
+      "keywords": [
+        "cyprus",
+        "limassol",
+        "nicosia",
+        "кипр",
+        "лимасол",
+        "cy"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "pt",
+      "nameRu": "Португалия",
+      "nameEn": "Portugal",
+      "accent": "#22b050",
+      "accent2": "#ef3340",
+      "glow": "#8022b050",
+      "background": "qrc:/country_theme/backgrounds/bg_pt.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_pt.png",
+      "flag": "qrc:/country_theme/flags/pt.png",
+      "keywords": [
+        "portugal",
+        "lisbon",
+        "португал",
+        "лиссабон",
+        "pt"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "rs",
+      "nameRu": "Сербия",
+      "nameEn": "Serbia",
+      "accent": "#e8364a",
+      "accent2": "#2f6be8",
+      "glow": "#80e8364a",
+      "background": "qrc:/country_theme/backgrounds/bg_rs.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_rs.png",
+      "flag": "qrc:/country_theme/flags/rs.png",
+      "keywords": [
+        "serbia",
+        "belgrade",
+        "серби",
+        "белград",
+        "rs"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "si",
+      "nameRu": "Словения",
+      "nameEn": "Slovenia",
+      "accent": "#2f6be8",
+      "accent2": "#e8364a",
+      "glow": "#802f6be8",
+      "background": "qrc:/country_theme/backgrounds/bg_si.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_si.png",
+      "flag": "qrc:/country_theme/flags/si.png",
+      "keywords": [
+        "slovenia",
+        "ljubljana",
+        "словени",
+        "любляна",
+        "si"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "hr",
+      "nameRu": "Хорватия",
+      "nameEn": "Croatia",
+      "accent": "#e8364a",
+      "accent2": "#2f6be8",
+      "glow": "#80e8364a",
+      "background": "qrc:/country_theme/backgrounds/bg_hr.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_hr.png",
+      "flag": "qrc:/country_theme/flags/hr.png",
+      "keywords": [
+        "croatia",
+        "zagreb",
+        "хорвати",
+        "загреб",
+        "hr"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "az",
+      "nameRu": "Азербайджан",
+      "nameEn": "Azerbaijan",
+      "accent": "#00b5e2",
+      "accent2": "#2fbf5f",
+      "glow": "#8000b5e2",
+      "background": "qrc:/country_theme/backgrounds/bg_az.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_az.png",
+      "flag": "qrc:/country_theme/flags/az.png",
+      "keywords": [
+        "azerbaijan",
+        "baku",
+        "азербайджан",
+        "баку",
+        "az"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ge",
+      "nameRu": "Грузия",
+      "nameEn": "Georgia",
+      "accent": "#ff2a3a",
+      "accent2": "#ffffff",
+      "glow": "#80ff2a3a",
+      "background": "qrc:/country_theme/backgrounds/bg_ge.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ge.png",
+      "flag": "qrc:/country_theme/flags/ge.png",
+      "keywords": [
+        "georgia",
+        "tbilisi",
+        "грузия",
+        "грузии",
+        "тбилиси",
+        "ge"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ae",
+      "nameRu": "ОАЭ",
+      "nameEn": "United Arab Emirates",
+      "accent": "#22b860",
+      "accent2": "#ef3340",
+      "glow": "#8022b860",
+      "background": "qrc:/country_theme/backgrounds/bg_ae.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ae.png",
+      "flag": "qrc:/country_theme/flags/ae.png",
+      "keywords": [
+        "emirates",
+        "dubai",
+        "uae",
+        "эмират",
+        "дубай",
+        "оаэ",
+        "ae"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "tr",
+      "nameRu": "Турция",
+      "nameEn": "Turkey",
+      "accent": "#e8303a",
+      "accent2": "#ffffff",
+      "glow": "#80e8303a",
+      "background": "qrc:/country_theme/backgrounds/bg_tr.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_tr.png",
+      "flag": "qrc:/country_theme/flags/tr.png",
+      "keywords": [
+        "turkey",
+        "turkiye",
+        "istanbul",
+        "турци",
+        "стамбул",
+        "tr"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "uz",
+      "nameRu": "Узбекистан",
+      "nameEn": "Uzbekistan",
+      "accent": "#1eb5e8",
+      "accent2": "#2fbf5f",
+      "glow": "#801eb5e8",
+      "background": "qrc:/country_theme/backgrounds/bg_uz.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_uz.png",
+      "flag": "qrc:/country_theme/flags/uz.png",
+      "keywords": [
+        "uzbek",
+        "tashkent",
+        "узбек",
+        "ташкент",
+        "uz"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "kr",
+      "nameRu": "Южная Корея",
+      "nameEn": "South Korea",
+      "accent": "#2f5be8",
+      "accent2": "#e8364a",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_kr.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_kr.png",
+      "flag": "qrc:/country_theme/flags/kr.png",
+      "keywords": [
+        "korea",
+        "seoul",
+        "корея",
+        "корей",
+        "сеул",
+        "kr"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "jp",
+      "nameRu": "Япония",
+      "nameEn": "Japan",
+      "accent": "#ff2a4a",
+      "accent2": "#ffffff",
+      "glow": "#80ff2a4a",
+      "background": "qrc:/country_theme/backgrounds/bg_jp.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_jp.png",
+      "flag": "qrc:/country_theme/flags/jp.png",
+      "keywords": [
+        "japan",
+        "tokyo",
+        "osaka",
+        "япони",
+        "токио",
+        "осака",
+        "jp"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "vn",
+      "nameRu": "Вьетнам",
+      "nameEn": "Vietnam",
+      "accent": "#ff2a2a",
+      "accent2": "#ffdd00",
+      "glow": "#80ff2a2a",
+      "background": "qrc:/country_theme/backgrounds/bg_vn.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_vn.png",
+      "flag": "qrc:/country_theme/flags/vn.png",
+      "keywords": [
+        "vietnam",
+        "hanoi",
+        "вьетнам",
+        "ханой",
+        "vn"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "id",
+      "nameRu": "Индонезия",
+      "nameEn": "Indonesia",
+      "accent": "#ff2a3a",
+      "accent2": "#ffffff",
+      "glow": "#80ff2a3a",
+      "background": "qrc:/country_theme/backgrounds/bg_id.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_id.png",
+      "flag": "qrc:/country_theme/flags/id.png",
+      "keywords": [
+        "indonesia",
+        "jakarta",
+        "индонези",
+        "джакарт",
+        "id"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "my",
+      "nameRu": "Малайзия",
+      "nameEn": "Malaysia",
+      "accent": "#2f5be8",
+      "accent2": "#ffcc00",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_my.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_my.png",
+      "flag": "qrc:/country_theme/flags/my.png",
+      "keywords": [
+        "malaysia",
+        "kuala lumpur",
+        "малайзи",
+        "куала",
+        "my"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "sg",
+      "nameRu": "Сингапур",
+      "nameEn": "Singapore",
+      "accent": "#ef3340",
+      "accent2": "#ffffff",
+      "glow": "#80ef3340",
+      "background": "qrc:/country_theme/backgrounds/bg_sg.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_sg.png",
+      "flag": "qrc:/country_theme/flags/sg.png",
+      "keywords": [
+        "singapore",
+        "сингапур",
+        "sg"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "th",
+      "nameRu": "Таиланд",
+      "nameEn": "Thailand",
+      "accent": "#ef3340",
+      "accent2": "#3a5bd9",
+      "glow": "#80ef3340",
+      "background": "qrc:/country_theme/backgrounds/bg_th.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_th.png",
+      "flag": "qrc:/country_theme/flags/th.png",
+      "keywords": [
+        "thailand",
+        "bangkok",
+        "таиланд",
+        "бангкок",
+        "th"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ph",
+      "nameRu": "Филиппины",
+      "nameEn": "Philippines",
+      "accent": "#2f5be8",
+      "accent2": "#fcd116",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_ph.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ph.png",
+      "flag": "qrc:/country_theme/flags/ph.png",
+      "keywords": [
+        "philippines",
+        "manila",
+        "филиппин",
+        "манил",
+        "ph"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ar",
+      "nameRu": "Аргентина",
+      "nameEn": "Argentina",
+      "accent": "#74acdf",
+      "accent2": "#f6b40e",
+      "glow": "#8074acdf",
+      "background": "qrc:/country_theme/backgrounds/bg_ar.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ar.png",
+      "flag": "qrc:/country_theme/flags/ar.png",
+      "keywords": [
+        "argentina",
+        "buenos aires",
+        "аргентин",
+        "буэнос",
+        "ar"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "br",
+      "nameRu": "Бразилия",
+      "nameEn": "Brazil",
+      "accent": "#22c060",
+      "accent2": "#ffdf00",
+      "glow": "#8022c060",
+      "background": "qrc:/country_theme/backgrounds/bg_br.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_br.png",
+      "flag": "qrc:/country_theme/flags/br.png",
+      "keywords": [
+        "brazil",
+        "brasil",
+        "sao paulo",
+        "бразили",
+        "сан-паулу",
+        "br"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ca",
+      "nameRu": "Канада",
+      "nameEn": "Canada",
+      "accent": "#ff2a2a",
+      "accent2": "#ffffff",
+      "glow": "#80ff2a2a",
+      "background": "qrc:/country_theme/backgrounds/bg_ca.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ca.png",
+      "flag": "qrc:/country_theme/flags/ca.png",
+      "keywords": [
+        "canada",
+        "toronto",
+        "montreal",
+        "vancouver",
+        "канад",
+        "торонто",
+        "монреал",
+        "ванкувер",
+        "ca"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "co",
+      "nameRu": "Колумбия",
+      "nameEn": "Colombia",
+      "accent": "#fcd116",
+      "accent2": "#2f5be8",
+      "glow": "#80fcd116",
+      "background": "qrc:/country_theme/backgrounds/bg_co.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_co.png",
+      "flag": "qrc:/country_theme/flags/co.png",
+      "keywords": [
+        "colombia",
+        "bogota",
+        "колумби",
+        "богот",
+        "co"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "mx",
+      "nameRu": "Мексика",
+      "nameEn": "Mexico",
+      "accent": "#22b060",
+      "accent2": "#e8364a",
+      "glow": "#8022b060",
+      "background": "qrc:/country_theme/backgrounds/bg_mx.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_mx.png",
+      "flag": "qrc:/country_theme/flags/mx.png",
+      "keywords": [
+        "mexico",
+        "мексик",
+        "mx"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "pe",
+      "nameRu": "Перу",
+      "nameEn": "Peru",
+      "accent": "#e8304a",
+      "accent2": "#ffffff",
+      "glow": "#80e8304a",
+      "background": "qrc:/country_theme/backgrounds/bg_pe.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_pe.png",
+      "flag": "qrc:/country_theme/flags/pe.png",
+      "keywords": [
+        "peru",
+        "lima",
+        "перу",
+        "лима",
+        "pe"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "cl",
+      "nameRu": "Чили",
+      "nameEn": "Chile",
+      "accent": "#2f5be8",
+      "accent2": "#e8364a",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_cl.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_cl.png",
+      "flag": "qrc:/country_theme/flags/cl.png",
+      "keywords": [
+        "chile",
+        "santiago",
+        "чили",
+        "сантьяго",
+        "cl"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "eg",
+      "nameRu": "Египет",
+      "nameEn": "Egypt",
+      "accent": "#e8364a",
+      "accent2": "#ffd24a",
+      "glow": "#80e8364a",
+      "background": "qrc:/country_theme/backgrounds/bg_eg.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_eg.png",
+      "flag": "qrc:/country_theme/flags/eg.png",
+      "keywords": [
+        "egypt",
+        "cairo",
+        "египет",
+        "египт",
+        "каир",
+        "eg"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "ng",
+      "nameRu": "Нигерия",
+      "nameEn": "Nigeria",
+      "accent": "#22c060",
+      "accent2": "#ffffff",
+      "glow": "#8022c060",
+      "background": "qrc:/country_theme/backgrounds/bg_ng.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_ng.png",
+      "flag": "qrc:/country_theme/flags/ng.png",
+      "keywords": [
+        "nigeria",
+        "lagos",
+        "нигери",
+        "лагос",
+        "ng"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "za",
+      "nameRu": "ЮАР",
+      "nameEn": "South Africa",
+      "accent": "#22b060",
+      "accent2": "#ffb612",
+      "glow": "#8022b060",
+      "background": "qrc:/country_theme/backgrounds/bg_za.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_za.png",
+      "flag": "qrc:/country_theme/flags/za.png",
+      "keywords": [
+        "south africa",
+        "johannesburg",
+        "cape town",
+        "юар",
+        "йоханнесбург",
+        "кейптаун",
+        "za"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "au",
+      "nameRu": "Австралия",
+      "nameEn": "Australia",
+      "accent": "#2f5be8",
+      "accent2": "#e8364a",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_au.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_au.png",
+      "flag": "qrc:/country_theme/flags/au.png",
+      "keywords": [
+        "australia",
+        "sydney",
+        "melbourne",
+        "австрали",
+        "сидней",
+        "мельбурн",
+        "au"
+      ],
+      "gallery": true
+    },
+    {
+      "code": "nz",
+      "nameRu": "Новая Зеландия",
+      "nameEn": "New Zealand",
+      "accent": "#2f5be8",
+      "accent2": "#e8364a",
+      "glow": "#802f5be8",
+      "background": "qrc:/country_theme/backgrounds/bg_nz.jpg",
+      "heroine": "qrc:/country_theme/heroines/heroine_nz.png",
+      "flag": "qrc:/country_theme/flags/nz.png",
+      "keywords": [
+        "new zealand",
+        "zealand",
+        "auckland",
+        "новая зеландия",
+        "окленд",
+        "nz"
+      ],
+      "gallery": true
+    }
+  ],
+  "flagOnly": [
+    {
+      "code": "by",
+      "nameRu": "Беларусь",
+      "nameEn": "Belarus",
+      "flag": "qrc:/country_theme/flags/by.png",
+      "keywords": [
+        "by"
+      ]
+    },
+    {
+      "code": "lt",
+      "nameRu": "Литва",
+      "nameEn": "Lithuania",
+      "flag": "qrc:/country_theme/flags/lt.png",
+      "keywords": [
+        "lt"
+      ]
+    },
+    {
+      "code": "lv",
+      "nameRu": "Латвия",
+      "nameEn": "Latvia",
+      "flag": "qrc:/country_theme/flags/lv.png",
+      "keywords": [
+        "lv"
+      ]
+    },
+    {
+      "code": "kg",
+      "nameRu": "Киргизия",
+      "nameEn": "Kyrgyzstan",
+      "flag": "qrc:/country_theme/flags/kg.png",
+      "keywords": [
+        "kg"
+      ]
+    },
+    {
+      "code": "tj",
+      "nameRu": "Таджикистан",
+      "nameEn": "Tajikistan",
+      "flag": "qrc:/country_theme/flags/tj.png",
+      "keywords": [
+        "tj"
+      ]
+    },
+    {
+      "code": "tm",
+      "nameRu": "Туркменистан",
+      "nameEn": "Turkmenistan",
+      "flag": "qrc:/country_theme/flags/tm.png",
+      "keywords": [
+        "tm"
+      ]
+    },
+    {
+      "code": "am",
+      "nameRu": "Армения",
+      "nameEn": "Armenia",
+      "flag": "qrc:/country_theme/flags/am.png",
+      "keywords": [
+        "am"
+      ]
+    },
+    {
+      "code": "sa",
+      "nameRu": "Саудовская Аравия",
+      "nameEn": "Saudi Arabia",
+      "flag": "qrc:/country_theme/flags/sa.png",
+      "keywords": [
+        "sa"
+      ]
+    },
+    {
+      "code": "tw",
+      "nameRu": "Тайвань",
+      "nameEn": "Taiwan",
+      "flag": "qrc:/country_theme/flags/tw.png",
+      "keywords": [
+        "tw"
+      ]
+    },
+    {
+      "code": "cn",
+      "nameRu": "Китай",
+      "nameEn": "China",
+      "flag": "qrc:/country_theme/flags/cn.png",
+      "keywords": [
+        "cn"
+      ]
+    },
+    {
+      "code": "is",
+      "nameRu": "Исландия",
+      "nameEn": "Iceland",
+      "flag": "qrc:/country_theme/flags/is.png",
+      "keywords": [
+        "is"
+      ]
+    }
+  ]
+}

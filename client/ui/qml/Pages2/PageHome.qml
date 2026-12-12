@@ -98,6 +98,14 @@ PageType {
         }
     }
 
+    Loader {
+        id: countryThemeLayer
+
+        anchors.fill: parent
+        z: -1
+        source: "qrc:/country_theme/qml/CountryThemeLayer.qml"
+    }
+
     Item {
         anchors.fill: parent
         anchors.bottomMargin: collapsedBar.height

@@ -43,6 +43,13 @@ PageType {
 
                 spacing: 0
 
+                Loader {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+
+                    source: "qrc:/country_theme/qml/CountryThemeModeSelector.qml"
+                }
+
                 ListItemType {
                     id: switcherAllowScreenshotsRow
 

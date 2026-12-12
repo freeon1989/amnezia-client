@@ -261,9 +261,11 @@ set(HEADERS ${HEADERS}
     ${UI_CONTROLLERS_H}
 )
 include(${CLIENT_ROOT_DIR}/ru_bypass/sources.cmake)
+include(${CLIENT_ROOT_DIR}/country_theme/sources.cmake)
 
 set(HEADERS ${HEADERS}
     ${RU_BYPASS_HEADERS}
+    ${COUNTRY_THEME_HEADERS}
 )
 set(SOURCES ${SOURCES}
     ${COMMON_FILES_CPP}
@@ -273,6 +275,7 @@ set(SOURCES ${SOURCES}
     ${UI_MODELS_CPP}
     ${UI_CONTROLLERS_CPP}
     ${RU_BYPASS_SOURCES}
+    ${COUNTRY_THEME_SOURCES}
 )
 
 if(WIN32)

@@ -26,6 +26,7 @@
 #include "ui/utils/mtProxyPublicHostInput.h"
 #include "version.h"
 #include "core/utils/appUiConfig.h"
+#include "country_theme/countryThemeController.h"
 
 #include "platforms/ios/QRCodeReaderBase.h"
 #ifdef Q_OS_IOS
@@ -170,6 +171,11 @@ void AmneziaApplication::init()
     m_coreController.reset(new CoreController(m_vpnConnection, m_settings, m_engine));
 
     m_engine->addImportPath(QStringLiteral(APP_QML_IMPORT_PATH));
+
+    auto *countryThemeController = new amnezia::country_theme::CountryThemeController(
+            [this](const QString &key, const QVariant &fallback) { return m_settings->value(key, fallback); },
+            [this](const QString &key, const QVariant &value) { m_settings->setValue(key, value); }, m_nam, this);
+    m_engine->rootContext()->setContextProperty(QStringLiteral("CountryThemeController"), countryThemeController);
 
     if (m_parser.isSet(m_optImport)) {
         const QString data = m_parser.value(m_optImport);

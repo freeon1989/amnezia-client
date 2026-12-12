@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/country_theme">
+        <file>catalog/themes.json</file>
+        <file>qml/CountryThemeLayer.qml</file>
+        <file>qml/CountryThemeModeSelector.qml</file>
+        <file>qml/CountryGalleryDialog.qml</file>
+        <file>qml/CountryGalleryCard.qml</file>
+    </qresource>
+</RCC>
