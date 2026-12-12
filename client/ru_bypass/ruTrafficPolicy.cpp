@@ -170,7 +170,8 @@ namespace amnezia::ru_bypass
 
     QStringList strictBlockCidrs(const QString &vpnEndpoint)
     {
-        return punchEndpoint(RuTrafficCatalog::cidrs(), vpnEndpoint);
+        const QStringList cidrs = RuTrafficCatalog::cidrs();
+        return punchEndpoint(cidrs, vpnEndpoint);
     }
 
     RuSplitTunnelResult applyRuTraffic(const RuSplitTunnelRequest &request)

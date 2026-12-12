@@ -169,6 +169,7 @@ void AmneziaApplication::init()
     m_vpnConnectionThread.start();
 
     m_coreController.reset(new CoreController(m_vpnConnection, m_settings, m_engine));
+    m_coreController->startRuSubnetUpdates();
 
     m_engine->addImportPath(QStringLiteral(APP_QML_IMPORT_PATH));
 

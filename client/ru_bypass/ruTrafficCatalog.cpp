@@ -1,7 +1,11 @@
 #include "ruTrafficCatalog.h"
 
 #include <QFile>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QString>
+
+#include <utility>
 
 namespace amnezia::ru_bypass
 {
@@ -46,12 +50,55 @@ namespace amnezia::ru_bypass
             return hosts;
         }
 
+        QMutex &cidrMutex()
+        {
+            static QMutex mutex;
+            return mutex;
+        }
+
+        QStringList &cidrOverride()
+        {
+            static QStringList values;
+            return values;
+        }
+
+        bool &cidrOverrideActive()
+        {
+            static bool active = false;
+            return active;
+        }
+
     }
 
-    const QStringList &RuTrafficCatalog::cidrs()
+    QStringList RuTrafficCatalog::builtinCidrs()
     {
         static const QStringList values = loadLines(QStringLiteral(":/ru_bypass/data/ru_cidrs.txt"));
         return values;
+    }
+
+    QStringList RuTrafficCatalog::cidrs()
+    {
+        QMutexLocker locker(&cidrMutex());
+        if (cidrOverrideActive())
+            return cidrOverride();
+        return builtinCidrs();
+    }
+
+    void RuTrafficCatalog::replaceCidrs(QStringList cidrs)
+    {
+        if (cidrs.isEmpty())
+            return;
+
+        QMutexLocker locker(&cidrMutex());
+        cidrOverride() = std::move(cidrs);
+        cidrOverrideActive() = true;
+    }
+
+    void RuTrafficCatalog::clearCidrOverride()
+    {
+        QMutexLocker locker(&cidrMutex());
+        cidrOverride().clear();
+        cidrOverrideActive() = false;
     }
 
     const QStringList &RuTrafficCatalog::domains()
