@@ -4425,6 +4425,60 @@ Create one from the current settings.</source>
         <source>Off</source>
         <translation>Выкл</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="28"/>
+        <source>Built-in</source>
+        <translation>Встроенный</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="30"/>
+        <source>Cached</source>
+        <translation>Кэш</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="32"/>
+        <source>Updated</source>
+        <translation>Обновлено</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="38"/>
+        <source>Updating…</source>
+        <translation>Обновление…</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="40"/>
+        <source>Subnet list updated</source>
+        <translation>Список подсетей обновлён</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="42"/>
+        <source>Could not update the subnet list. Using the previous list.</source>
+        <translation>Не удалось обновить список подсетей. Используется предыдущий список.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="186"/>
+        <source>Update subnet lists daily</source>
+        <translation>Обновлять список подсетей каждый день</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="187"/>
+        <source>Download the Russian IPv4 list once a day</source>
+        <translation>Скачивать список IPv4-адресов РФ раз в сутки</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="209"/>
+        <source>Last updated: %1
+Source: %2
+Subnets: %3</source>
+        <translation>Последнее обновление: %1
+Источник: %2
+Подсетей: %3</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="220"/>
+        <source>Update now</source>
+        <translation>Обновить сейчас</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsDns</name>

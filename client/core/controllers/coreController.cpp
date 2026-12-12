@@ -268,6 +268,9 @@ void CoreController::initControllers()
                 monitor->setVpnConnected(state == Vpn::ConnectionState::Connected);
             },
             Qt::QueuedConnection);
+
+    m_ruSubnetUpdater = new amnezia::ru_bypass::RuSubnetUpdater(this);
+    setQmlContextProperty(QStringLiteral("RuSubnetUpdater"), m_ruSubnetUpdater);
 }
 
 void CoreController::initAndroidController()
@@ -326,6 +329,12 @@ void CoreController::initSignalHandlers()
         m_apiNewsUiController->fetchNews(false);
     }
 
+}
+
+void CoreController::startRuSubnetUpdates()
+{
+    if (m_ruSubnetUpdater)
+        m_ruSubnetUpdater->start();
 }
 
 void CoreController::checkForAppUpdates()
