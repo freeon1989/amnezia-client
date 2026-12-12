@@ -1,0 +1,78 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fast-forward-upstream-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Fast-forward upstream-dev
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/amnezia-vpn/amnezia-client.git
+          git fetch upstream refs/heads/dev:refs/remotes/upstream/dev
+
+          set +e
+          git ls-remote --exit-code --heads origin upstream-dev >/dev/null
+          remote_status=$?
+          set -e
+          if [ "${remote_status}" -eq 0 ]; then
+            git fetch origin refs/heads/upstream-dev:refs/remotes/origin/upstream-dev
+            git checkout --detach refs/remotes/origin/upstream-dev
+            if ! git merge --ff-only upstream/dev; then
+              echo "::error::upstream-dev cannot fast-forward to amnezia-vpn/amnezia-client dev. This workflow never force-pushes and never merges into dev."
+              exit 1
+            fi
+          elif [ "${remote_status}" -eq 2 ]; then
+            echo "origin/upstream-dev is absent; creating it from upstream dev"
+            git checkout --detach upstream/dev
+          else
+            echo "::error::Could not read origin/upstream-dev (git ls-remote exited ${remote_status})."
+            exit "${remote_status}"
+          fi
+
+          if [ -z "${SYNC_TOKEN}" ] && git show-ref --verify --quiet refs/remotes/origin/upstream-dev; then
+            workflow_changes="$(git diff --name-only refs/remotes/origin/upstream-dev HEAD -- .github/workflows)"
+            if [ -n "${workflow_changes}" ]; then
+              echo "::error::Upstream updated .github/workflows/ and SYNC_TOKEN is not set."
+              echo "::error::github.token cannot push workflow file changes. Add a SYNC_TOKEN secret (a personal access token with the workflow scope) and re-run this workflow."
+              printf '%s\n' "${workflow_changes}"
+              exit 1
+            fi
+          fi
+
+          if git show-ref --verify --quiet refs/remotes/origin/upstream-dev; then
+            if ! git merge-base --is-ancestor refs/remotes/origin/upstream-dev HEAD; then
+              echo "::error::Refusing to update upstream-dev because it is not a fast-forward. This workflow never force-pushes and never merges into dev."
+              exit 1
+            fi
+          fi
+
+          set +e
+          push_log="$(git push origin HEAD:refs/heads/upstream-dev 2>&1)"
+          push_status=$?
+          set -e
+          printf '%s\n' "${push_log}"
+          if [ "${push_status}" -ne 0 ]; then
+            if [ -z "${SYNC_TOKEN}" ] && printf '%s\n' "${push_log}" | grep -qi 'workflow'; then
+              echo "::error::Push was rejected because .github/workflows/ changed and SYNC_TOKEN is not set. github.token cannot push workflow changes. Add a SYNC_TOKEN secret (a personal access token with the workflow scope) and re-run."
+            else
+              echo "::error::Fast-forward push of upstream-dev failed. This workflow never force-pushes and never merges into dev."
+            fi
+            exit "${push_status}"
+          fi
+          echo "upstream-dev is $(git rev-parse --short HEAD)"
