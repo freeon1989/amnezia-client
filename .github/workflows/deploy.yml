@@ -272,9 +272,16 @@ jobs:
     - name: Prepare Android SDK directory
       run: |
         sdk="${RUNNER_TEMP}/android-sdk"
+        ndk="${sdk}/ndk/${NDK_VERSION}"
         mkdir -p "$sdk"
-        echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
-        echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+        {
+          echo "ANDROID_HOME=$sdk"
+          echo "ANDROID_SDK_ROOT=$sdk"
+          echo "ANDROID_NDK_ROOT=$ndk"
+          echo "ANDROID_NDK=$ndk"
+          echo "ANDROID_NDK_HOME=$ndk"
+          echo "CMAKE_ANDROID_NDK=$ndk"
+        } >> "$GITHUB_ENV"
 
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
@@ -318,6 +325,10 @@ jobs:
       shell: bash
       env:
         QT_INSTALL_DIR: ${{ runner.temp }}
+        ANDROID_NDK_ROOT: ${{ runner.temp }}/android-sdk/ndk/${{ env.NDK_VERSION }}
+        ANDROID_NDK: ${{ runner.temp }}/android-sdk/ndk/${{ env.NDK_VERSION }}
+        ANDROID_NDK_HOME: ${{ runner.temp }}/android-sdk/ndk/${{ env.NDK_VERSION }}
+        CMAKE_ANDROID_NDK: ${{ runner.temp }}/android-sdk/ndk/${{ env.NDK_VERSION }}
         QT_ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         QT_ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
