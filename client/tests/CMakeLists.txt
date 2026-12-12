@@ -513,6 +513,20 @@ if(NOT ANDROID)
         COUNTRY_THEME_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../country_theme/assets"
     )
 
+    add_executable(test_monitor_parser
+        testMonitorParser.cpp
+        ../monitor_integration/monitorResponseParser.cpp
+    )
+
+    target_link_libraries(test_monitor_parser PRIVATE
+        Qt6::Test
+        Qt6::Core
+    )
+
+    target_include_directories(test_monitor_parser PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
     add_subdirectory(selfHostedAdmin)
     add_subdirectory(api)
 endif()
@@ -546,6 +560,7 @@ if(NOT ANDROID)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
     add_test(NAME RuTrafficTest                    COMMAND test_ru_bypass)
     add_test(NAME CountryThemeTest                 COMMAND test_country_theme)
+    add_test(NAME MonitorParserTest                COMMAND test_monitor_parser)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

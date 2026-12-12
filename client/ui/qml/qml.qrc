@@ -21,6 +21,9 @@
         <file>Components/HomeContainersListView.qml</file>
         <file>Components/HomeServerSummary.qml</file>
         <file>Components/HomeInfoButton.qml</file>
+        <file>Components/MonitorDeviceRow.qml</file>
+        <file>Components/MonitorServerCard.qml</file>
+        <file>Components/MonitorSettingsForm.qml</file>
         <file>Components/HomeSplitTunnelingDrawer.qml</file>
         <file>Components/InstalledAppsDrawer.qml</file>
         <file>Components/QuestionDrawer.qml</file>
@@ -110,6 +113,7 @@
         <file>Pages2/PageDeinstalling.qml</file>
         <file>Pages2/PageDevMenu.qml</file>
         <file>Pages2/PageHome.qml</file>
+        <file>Pages2/PageMonitorDevices.qml</file>
         <file>Pages2/PageProtocolAwgSettings.qml</file>
         <file>Pages2/PageProtocolOpenVpnSettings.qml</file>
         <file>Pages2/PageProtocolRaw.qml</file>

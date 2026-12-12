@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QDirIterator>
+#include <QMetaType>
 #include <QTranslator>
 #include <QTimer>
 
@@ -12,6 +13,8 @@
 #include "logger.h"
 #include "secureQSettings.h"
 #include "core/utils/appUiConfig.h"
+#include "monitor_integration/monitorClient.h"
+#include "core/protocols/vpnProtocol.h"
 
 #if defined(Q_OS_ANDROID)
     #include "core/utils/installedAppsImageProvider.h"
@@ -257,6 +260,15 @@ void CoreController::initControllers()
     m_updateUiController = new UpdateUiController(m_updateController, this);
     setQmlContextProperty("UpdateController", m_updateUiController);
 
+    qRegisterMetaType<Vpn::ConnectionState>();
+    m_monitorController = new amnezia::monitor::MonitorController(m_settings, this);
+    setQmlContextProperty("MonitorController", m_monitorController);
+    connect(m_connectionController, &ConnectionController::connectionStateChanged, m_monitorController,
+            [monitor = m_monitorController](Vpn::ConnectionState state) {
+                monitor->setVpnConnected(state == Vpn::ConnectionState::Connected);
+            },
+            Qt::QueuedConnection);
+
     m_ruSubnetUpdater = new amnezia::ru_bypass::RuSubnetUpdater(this);
     setQmlContextProperty(QStringLiteral("RuSubnetUpdater"), m_ruSubnetUpdater);
 }
@@ -372,6 +384,8 @@ void CoreController::updateTranslator(const QLocale &locale)
     if (m_languageUiController) {
         emit websiteUrlChanged(m_languageUiController->getCurrentSiteUrl());
     }
+    if (m_monitorController)
+        m_monitorController->reformat();
 }
 
 void CoreController::setQmlRoot()
@@ -384,6 +398,11 @@ void CoreController::setQmlRoot()
 PageController* CoreController::pageController() const
 {
     return m_pageController;
+}
+
+amnezia::monitor::MonitorController* CoreController::monitorController() const
+{
+    return m_monitorController;
 }
 
 void CoreController::openConnectionByIndex(int serverIndex)

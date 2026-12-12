@@ -903,6 +903,11 @@ Already installed containers were found on the server. All installed containers 
         <source>Servers</source>
         <translation>Серверы</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="136"/>
+        <source>Monitor and devices</source>
+        <translation>Монитор и устройства</translation>
+    </message>
 </context>
 <context>
     <name>PageProtocolAwgClientSettings</name>
@@ -3376,6 +3381,16 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="140"/>
         <source>Dev console</source>
         <translation>Консоль разработчика</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="83"/>
+        <source>Monitor and devices</source>
+        <translation>Монитор и устройства</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="84"/>
+        <source>Server health and devices</source>
+        <translation>Здоровье серверов и устройства</translation>
     </message>
 </context>
 <context>
@@ -7837,6 +7852,201 @@ Remove the server from the app to continue.</source>
         <location filename="../country_theme/qml/CountryGalleryDialog.qml" line="220"/>
         <source>Auto by VPN</source>
         <translation>Авто по VPN</translation>
+    </message>
+</context>
+<context>
+    <name>MonitorController</name>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>Monitor · %1 · CPU %2 · block</source>
+        <translation>Монитор · %1 · CPU %2 · блок</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>Monitor · %1 · CPU %2</source>
+        <translation>Монитор · %1 · CPU %2</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>Best now: %1 · %2 · load %3</source>
+        <translation>Лучший сейчас: %1 · %2 · нагрузка %3</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>AmneziaMonitor is not running</source>
+        <translation>AmneziaMonitor не запущен</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>Monitor address is invalid</source>
+        <translation>Неверный адрес монитора</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>Monitor returned an error</source>
+        <translation>Монитор вернул ошибку</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>Theme sync needs the AmneziaMonitor token</source>
+        <translation>Для синхронизации темы нужен токен AmneziaMonitor</translation>
+    </message>
+    <message>
+        <location filename="../monitor_integration/monitorClient.cpp" line="1"/>
+        <source>%1 ms</source>
+        <translation>%1 мс</translation>
+    </message>
+</context>
+<context>
+    <name>MonitorDeviceRow</name>
+    <message>
+        <location filename="../ui/qml/Components/MonitorDeviceRow.qml" line="1"/>
+        <source>Online</source>
+        <translation>Онлайн</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorDeviceRow.qml" line="1"/>
+        <source>Offline</source>
+        <translation>Офлайн</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorDeviceRow.qml" line="1"/>
+        <source>Last handshake: %1</source>
+        <translation>Последнее рукопожатие: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorDeviceRow.qml" line="1"/>
+        <source>Downloaded %1 · Uploaded %2</source>
+        <translation>Скачано %1 · Отдано %2</translation>
+    </message>
+</context>
+<context>
+    <name>MonitorServerCard</name>
+    <message>
+        <location filename="../ui/qml/Components/MonitorServerCard.qml" line="1"/>
+        <source>Online</source>
+        <translation>Онлайн</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorServerCard.qml" line="1"/>
+        <source>Offline</source>
+        <translation>Офлайн</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorServerCard.qml" line="1"/>
+        <source>Ping %1 · CPU %2 · RAM %3</source>
+        <translation>Пинг %1 · CPU %2 · RAM %3</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorServerCard.qml" line="1"/>
+        <source>%1 / %2 peers</source>
+        <translation>%1 / %2 пиров</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorServerCard.qml" line="1"/>
+        <source>Block / DPI</source>
+        <translation>Блок / DPI</translation>
+    </message>
+</context>
+<context>
+    <name>MonitorSettingsForm</name>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Integration</source>
+        <translation>Интеграция</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Use local AmneziaMonitor</source>
+        <translation>Локальный AmneziaMonitor</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Monitor URL</source>
+        <translation>Адрес монитора</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Auth token</source>
+        <translation>Токен доступа</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Optional. Sent as X-Amnezia-Token</source>
+        <translation>Необязательно. Отправляется как X-Amnezia-Token</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Sync heroine theme while connected</source>
+        <translation>Синхронизировать тему героини при подключении</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Refresh on this screen, seconds</source>
+        <translation>Обновление на этом экране, секунды</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Background refresh, seconds</source>
+        <translation>Фоновое обновление, секунды</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Open AmneziaMonitor</source>
+        <translation>Открыть AmneziaMonitor</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/MonitorSettingsForm.qml" line="1"/>
+        <source>Refresh</source>
+        <translation>Обновить</translation>
+    </message>
+</context>
+<context>
+    <name>PageMonitorDevices</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>Monitor and devices</source>
+        <translation>Монитор и устройства</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>Server health</source>
+        <translation>Состояние серверов</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>Best server</source>
+        <translation>Лучший сервер</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>Devices</source>
+        <translation>Устройства</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>Search devices or servers</source>
+        <translation>Поиск устройства или сервера</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>Online only</source>
+        <translation>Только онлайн</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>All servers</source>
+        <translation>Все серверы</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>No devices match this filter</source>
+        <translation>Нет устройств по этому фильтру</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
+        <source>No devices yet</source>
+        <translation>Устройств пока нет</translation>
     </message>
 </context>
 </TS>

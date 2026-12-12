@@ -460,6 +460,7 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - MonitorParserTest
 
     runs-on: ubuntu-22.04
 
@@ -589,6 +590,7 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - MonitorParserTest
 
     runs-on: windows-latest
 

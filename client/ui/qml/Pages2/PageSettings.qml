@@ -80,6 +80,19 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
+                text: qsTr("Monitor and devices")
+                subtitle: MonitorController.reachable ? MonitorController.statusPillText : qsTr("Server health and devices")
+                icon.source: "qrc:/images/controls/server.svg"
+                trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                onClicked: PageController.goToPage(PageEnum.PageMonitorDevices)
+            }
+
+            ListItemType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
                 text: qsTr("Application")
                 icon.source: "qrc:/images/controls/app.svg"
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"

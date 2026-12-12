@@ -134,6 +134,20 @@ PageType {
             }
 
             HomeInfoButton {
+                id: monitorButton
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: parent.width - 32
+
+                visible: MonitorController.enabled && MonitorController.reachable
+                largeText: true
+                maximumLineCount: 2
+                text: MonitorController.statusPillText
+
+                onClicked: PageController.goToPage(PageEnum.PageMonitorDevices)
+            }
+
+            HomeInfoButton {
                 id: devGatewayButton
 
                 property bool isDevGatewayEnabled: SettingsController.isDevGatewayEnv
@@ -330,6 +344,23 @@ PageType {
                 anchors.left: parent.left
 
                 spacing: 0
+
+                ListItemType {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 16
+                    Layout.rightMargin: 16
+                    Layout.topMargin: 8
+
+                    text: qsTr("Monitor and devices")
+                    subtitle: MonitorController.reachable ? MonitorController.statusPillText : ""
+                    icon.source: "qrc:/images/controls/server.svg"
+                    trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                    onClicked: {
+                        drawer.close()
+                        PageController.goToPage(PageEnum.PageMonitorDevices)
+                    }
+                }
 
                 ButtonType {
                     id: containersDropDown
