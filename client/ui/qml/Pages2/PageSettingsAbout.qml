@@ -51,11 +51,11 @@ PageType {
                 id: image
 
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 153
-                Layout.preferredHeight: 131
+                Layout.preferredWidth: 168
+                Layout.preferredHeight: 168
 
-                source: "qrc:/images/amneziaLogo.svg"
-                sourceSize: Qt.size(153 * Screen.devicePixelRatio, 131 * Screen.devicePixelRatio)
+                source: "qrc:/images/appIcon.png"
+                sourceSize: Qt.size(168 * Screen.devicePixelRatio, 168 * Screen.devicePixelRatio)
                 fillMode: Image.PreserveAspectFit
             }
 
