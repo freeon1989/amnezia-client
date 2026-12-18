@@ -1,7 +1,7 @@
 import java.io.File
 import org.amnezia.vpn.VpnConfigPayload
-import org.amnezia.vpn.isBinderTransactionTooLarge
 import org.amnezia.vpn.util.net.AndroidRouteBudget
+import org.amnezia.vpn.util.net.isBinderTransactionTooLarge
 import org.amnezia.vpn.util.net.InetNetwork
 import org.amnezia.vpn.util.net.IpRange
 import org.amnezia.vpn.util.net.IpRangeSet

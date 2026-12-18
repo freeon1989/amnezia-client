@@ -1,11 +1,13 @@
-#ifdef Q_OS_WIN
+#if defined(_WIN32)
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
     #endif
-// winsock2 before iphlpapi: iphlpapi pulls in windows.h, which breaks if it comes first
+// _WIN32, not Q_OS_WIN: Qt defines Q_OS_WIN, and these headers must come first.
+// winsock2 before iphlpapi: iphlpapi pulls in windows.h, which includes winsock.h if it comes first.
 // clang-format off
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <windows.h>
 #include <iphlpapi.h>
 // clang-format on
 #endif
