@@ -18,6 +18,7 @@
 #include "router.h"
 #include "killswitch.h"
 #include "xray.h"
+#include "appconnections.h"
 
 #ifdef Q_OS_WIN
     #include "tapcontroller_win.h"
@@ -364,4 +365,9 @@ bool IpcServer::isTcpPortAvailable(int port)
     const bool available = server.listen(QHostAddress::LocalHost, static_cast<quint16>(port));
     server.close();
     return available;
+}
+
+QString IpcServer::appConnectionSnapshot()
+{
+    return collectAppConnectionSnapshot();
 }

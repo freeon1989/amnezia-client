@@ -16,6 +16,7 @@ public:
     static IpcClient& Instance();
 
     static QSharedPointer<IpcInterfaceReplica> Interface();
+    static QSharedPointer<IpcInterfaceReplica> TryInterface(int waitMs = 0);
     static QSharedPointer<IpcProcessInterfaceReplica> CreatePrivilegedProcess();
 
     template <typename Func>

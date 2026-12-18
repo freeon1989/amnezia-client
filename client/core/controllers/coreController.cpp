@@ -14,6 +14,7 @@
 #include "secureQSettings.h"
 #include "core/utils/appUiConfig.h"
 #include "monitor_integration/monitorClient.h"
+#include "app_monitor/appMonitorController.h"
 #include "core/protocols/vpnProtocol.h"
 
 #if defined(Q_OS_ANDROID)
@@ -263,6 +264,9 @@ void CoreController::initControllers()
     qRegisterMetaType<Vpn::ConnectionState>();
     m_monitorController = new amnezia::monitor::MonitorController(m_settings, this);
     setQmlContextProperty("MonitorController", m_monitorController);
+    m_appMonitorController = new amnezia::app_monitor::AppMonitorController(
+            m_settings, m_appSettingsRepository, m_appSplitTunnelingController, this);
+    setQmlContextProperty("AppMonitorController", m_appMonitorController);
     connect(m_connectionController, &ConnectionController::connectionStateChanged, m_monitorController,
             [monitor = m_monitorController](Vpn::ConnectionState state) {
                 monitor->setVpnConnected(state == Vpn::ConnectionState::Connected);
@@ -403,6 +407,11 @@ PageController* CoreController::pageController() const
 amnezia::monitor::MonitorController* CoreController::monitorController() const
 {
     return m_monitorController;
+}
+
+amnezia::app_monitor::AppMonitorController* CoreController::appMonitorController() const
+{
+    return m_appMonitorController;
 }
 
 void CoreController::openConnectionByIndex(int serverIndex)

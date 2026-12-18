@@ -44,6 +44,7 @@ class IpcInterface
     SLOT(bool xrayStopOwned(qint64 token));
     SLOT(qint64 xrayCurrentToken());
     SLOT(bool isTcpPortAvailable(int port));
+    SLOT(QString appConnectionSnapshot());
 
     SLOT( bool startNetworkCheck(const QString& serverIpv4Gateway, const QString& deviceIpv4Address) );
     SLOT( bool stopNetworkCheck() );
