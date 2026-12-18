@@ -1,3 +1,4 @@
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -25,6 +26,30 @@ namespace
             cidrs.append(QStringLiteral("51.%1.%2.%3/32").arg(second).arg(third).arg(fourth));
         }
         return cidrs;
+    }
+
+    QStringList makeGappedCidrs(int count)
+    {
+        QStringList cidrs;
+        cidrs.reserve(count);
+        for (int index = 0; index < count; ++index) {
+            const quint32 address = 0x33000000u + static_cast<quint32>(index) * 2u;
+            cidrs.append(QStringLiteral("%1.%2.%3.%4/32")
+                                 .arg((address >> 24) & 0xFFu)
+                                 .arg((address >> 16) & 0xFFu)
+                                 .arg((address >> 8) & 0xFFu)
+                                 .arg(address & 0xFFu));
+        }
+        return cidrs;
+    }
+
+    bool listCovers(const QStringList &cidrs, const QString &address)
+    {
+        for (const QString &cidr : cidrs) {
+            if (cidrContains(cidr, address))
+                return true;
+        }
+        return false;
     }
 
     QByteArray documentBytes(const QStringList &cidrs, const QString &updatedAt = QStringLiteral("2026-12-12T03:15:00Z"))
@@ -324,9 +349,22 @@ private slots:
         updater.setAutoUpdateEnabled(false);
         QCOMPARE(updater.autoUpdateEnabled(), false);
         QCOMPARE(readRuSubnetAutoUpdate(directory.path()), false);
+        QCOMPARE(updater.source(), QStringLiteral("builtin"));
+        QCOMPARE(updater.subnetCount(), RuTrafficCatalog::builtinCidrs().size());
+        QVERIFY(RuTrafficCatalog::cidrs().contains(QStringLiteral("77.88.0.0/18")));
+        QVERIFY(!RuTrafficCatalog::cidrs().contains(enough.first()));
+
         RuSubnetUpdater persisted;
         persisted.setCacheDirectory(directory.path());
         QCOMPARE(persisted.autoUpdateEnabled(), false);
+        QCOMPARE(persisted.source(), QStringLiteral("builtin"));
+        QVERIFY(!RuTrafficCatalog::cidrs().contains(enough.first()));
+
+        persisted.setAutoUpdateEnabled(true);
+        QCOMPARE(persisted.autoUpdateEnabled(), true);
+        QCOMPARE(persisted.source(), QStringLiteral("cached"));
+        QCOMPARE(persisted.subnetCount(), ruSubnetMinimumCount);
+        QCOMPARE(RuTrafficCatalog::cidrs().first(), enough.first());
 
         QFile broken(directory.filePath(QStringLiteral("ru-subnets.json")));
         QVERIFY(broken.open(QIODevice::WriteOnly | QIODevice::Truncate));
@@ -337,6 +375,55 @@ private slots:
         QCOMPARE(brokenCache.source(), QStringLiteral("builtin"));
         QVERIFY(RuTrafficCatalog::cidrs().contains(QStringLiteral("77.88.0.0/18")));
         QVERIFY(!RuTrafficCatalog::cidrs().contains(enough.first()));
+    }
+
+    void adjacentCidrsCollapseWithoutAddingAddresses()
+    {
+        RuTrafficCatalog::replaceCidrs(makePublicCidrs(8192));
+        const QStringList collapsed = strictBlockCidrs(QStringLiteral("203.0.113.10"));
+        QCOMPARE(collapsed, QStringList { QStringLiteral("51.0.0.0/19") });
+
+        const QStringList punched = strictBlockCidrs(QStringLiteral("51.0.0.1"));
+        QVERIFY(!listCovers(punched, QStringLiteral("51.0.0.1")));
+        QVERIFY(listCovers(punched, QStringLiteral("51.0.0.0")));
+        QVERIFY(listCovers(punched, QStringLiteral("51.0.31.255")));
+        QVERIFY(!listCovers(punched, QStringLiteral("51.0.32.0")));
+    }
+
+    void largeGappedListStaysExactAndAppliesQuickly()
+    {
+        const QStringList cidrs = makeGappedCidrs(9000);
+        RuTrafficCatalog::replaceCidrs(cidrs);
+
+        QElapsedTimer timer;
+        timer.start();
+        const QStringList blocked = strictBlockCidrs(QStringLiteral("203.0.113.10"));
+        const qint64 elapsed = timer.elapsed();
+        QVERIFY2(elapsed < 2000, qPrintable(QStringLiteral("strictBlockCidrs took %1 ms").arg(elapsed)));
+        QCOMPARE(blocked.size(), cidrs.size());
+        QVERIFY(listCovers(blocked, QStringLiteral("51.0.0.0")));
+        QVERIFY(!listCovers(blocked, QStringLiteral("51.0.0.1")));
+        QVERIFY(blocked.contains(cidrs.last()));
+
+        RuSplitTunnelRequest request;
+        request.mode = RuTrafficMode::Bypass;
+        request.routeMode = 0;
+        request.sites = QStringList { QStringLiteral("1.2.3.4/32") };
+        request.vpnEndpoint = QStringLiteral("203.0.113.10");
+        timer.restart();
+        const RuSplitTunnelResult result = applyRuTraffic(request);
+        const qint64 applyElapsed = timer.elapsed();
+        QVERIFY2(applyElapsed < 2000, qPrintable(QStringLiteral("applyRuTraffic took %1 ms").arg(applyElapsed)));
+        QCOMPARE(result.routeMode, 2);
+        QCOMPARE(result.sites.size(), cidrs.size() + 1);
+        QCOMPARE(result.sites.first(), QStringLiteral("1.2.3.4/32"));
+        QCOMPARE(result.bypassCidrs.size(), cidrs.size());
+        QVERIFY(result.blockCidrs.isEmpty());
+
+        const QStringList punched = strictBlockCidrs(QStringLiteral("51.0.0.0"));
+        QCOMPARE(punched.size(), cidrs.size() - 1);
+        QVERIFY(!listCovers(punched, QStringLiteral("51.0.0.0")));
+        QVERIFY(listCovers(punched, QStringLiteral("51.0.0.2")));
     }
 
     void catalogOverrideIsACopyAndRestoresBuiltin()

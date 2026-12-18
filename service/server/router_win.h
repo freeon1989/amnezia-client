@@ -34,6 +34,8 @@ class RouterWin : public QObject
 {
     Q_OBJECT
 public:
+    static constexpr int kManyRoutesThreshold = 500;
+
     static RouterWin& Instance();
 
     int routeAddList(const QString &gw, const QStringList &ips);

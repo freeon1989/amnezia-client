@@ -8,6 +8,7 @@
 
 #include "leakdetector.h"
 #include "logger.h"
+#include "router_win.h"
 
 namespace {
 Logger logger("WindowsRouteMonitor");
@@ -70,9 +71,37 @@ WindowsRouteMonitor::~WindowsRouteMonitor() {
   MZ_COUNT_DTOR(WindowsRouteMonitor);
   CancelMibChangeNotify2(m_routeHandle);
 
+  const bool hadExclusions = !m_exclusionRoutes.isEmpty();
   flushRouteTable(m_exclusionRoutes);
   flushRouteTable(m_clonedRoutes);
+  invalidateRouteTable();
+  if (hadExclusions)
+    RouterWin::Instance().suspendWcmSvc(false);
   logger.debug() << "WindowsRouteMonitor destroyed.";
+}
+
+void WindowsRouteMonitor::invalidateRouteTable() {
+  if (m_routeTable)
+    FreeMibTable(m_routeTable);
+  m_routeTable = nullptr;
+  m_routeTableFamily = AF_UNSPEC;
+}
+
+bool WindowsRouteMonitor::ensureRouteTable(int family) {
+  if (m_routeTable && m_routeTableFamily == family)
+    return true;
+
+  invalidateRouteTable();
+  PMIB_IPFORWARD_TABLE2 table = nullptr;
+  const DWORD result = GetIpForwardTable2(family, &table);
+  if (result != NO_ERROR) {
+    logger.error() << "Failed to fetch routing table:" << result;
+    return false;
+  }
+  updateInterfaceMetrics(family);
+  m_routeTable = table;
+  m_routeTableFamily = family;
+  return true;
 }
 
 void WindowsRouteMonitor::updateInterfaceMetrics(int family) {
@@ -366,7 +395,8 @@ void WindowsRouteMonitor::updateCapturedRoutes(int family, void* ptable) {
 }
 
 bool WindowsRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
-  logger.debug() << "Adding exclusion route for" << prefix.toString();
+  if (m_exclusionRoutes.size() < 32)
+    logger.debug() << "Adding exclusion route for" << prefix.toString();
 
   // Silently ignore non-routeable addresses.
   QHostAddress addr = prefix.address();
@@ -379,6 +409,9 @@ bool WindowsRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
     logger.warning() << "Exclusion route already exists";
     return false;
   }
+
+  if (m_exclusionRoutes.size() >= RouterWin::kManyRoutesThreshold)
+    RouterWin::Instance().suspendWcmSvc(true);
 
   // Allocate and initialize the MIB routing table row.
   MIB_IPFORWARD_ROW2* data = new MIB_IPFORWARD_ROW2;
@@ -409,7 +442,6 @@ bool WindowsRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
   data->Immortal = false;
   data->Age = 0;
 
-  PMIB_IPFORWARD_TABLE2 table;
   int family;
   if (prefix.address().protocol() == QAbstractSocket::IPv6Protocol) {
     family = AF_INET6;
@@ -417,24 +449,28 @@ bool WindowsRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
     family = AF_INET;
   }
 
-  DWORD result = GetIpForwardTable2(family, &table);
-  if (result != NO_ERROR) {
-    logger.error() << "Failed to fetch routing table:" << result;
+  if (m_defaultRouteCapture)
+    invalidateRouteTable();
+  if (!ensureRouteTable(family)) {
     delete data;
     return false;
   }
-  updateInterfaceMetrics(family);
-  updateCapturedRoutes(family, table);
-  updateExclusionRoute(data, table);
-  FreeMibTable(table);
+  if (m_defaultRouteCapture)
+    updateCapturedRoutes(family, m_routeTable);
+  updateExclusionRoute(data, m_routeTable);
 
   m_exclusionRoutes[prefix] = data;
+  if (m_exclusionRoutes.size() == 1 || m_exclusionRoutes.size() % 1024 == 0) {
+    logger.debug() << "Exclusion routes installed:" << m_exclusionRoutes.size();
+  }
   return true;
 }
 
 bool WindowsRouteMonitor::deleteExclusionRoute(const IPAddress& prefix) {
-  logger.debug() << "Deleting exclusion route for"
-                 << prefix.address().toString();
+  if (m_exclusionRoutes.size() <= 32) {
+    logger.debug() << "Deleting exclusion route for"
+                   << prefix.address().toString();
+  }
 
   MIB_IPFORWARD_ROW2* data = m_exclusionRoutes.take(prefix);
   if (data == nullptr) {
@@ -452,6 +488,8 @@ bool WindowsRouteMonitor::deleteExclusionRoute(const IPAddress& prefix) {
   updateCapturedRoutes(data->DestinationPrefix.Prefix.si_family);
 
   delete data;
+  if (m_exclusionRoutes.isEmpty())
+    RouterWin::Instance().suspendWcmSvc(false);
   return true;
 }
 
@@ -471,6 +509,7 @@ void WindowsRouteMonitor::flushRouteTable(
 }
 
 void WindowsRouteMonitor::setDetaultRouteCapture(bool enable) {
+  invalidateRouteTable();
   m_defaultRouteCapture = enable;
 
   // Flush any captured routes when disabling the feature.
@@ -481,6 +520,7 @@ void WindowsRouteMonitor::setDetaultRouteCapture(bool enable) {
 }
 
 void WindowsRouteMonitor::routeChanged() {
+  invalidateRouteTable();
   logger.debug() << "Routes changed";
 
   PMIB_IPFORWARD_TABLE2 table;

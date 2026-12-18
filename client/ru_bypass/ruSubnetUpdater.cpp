@@ -64,10 +64,12 @@ namespace amnezia::ru_bypass
         writeRuSubnetAutoUpdate(m_cacheDirectory, enabled);
         if (enabled) {
             m_timer.start();
+            loadLocal();
             if (ruSubnetCacheIsStale(m_cacheDirectory))
                 updateNow();
         } else {
             m_timer.stop();
+            useBuiltinList();
         }
         emit autoUpdateEnabledChanged();
     }
@@ -165,8 +167,21 @@ namespace amnezia::ru_bypass
         return QDir(root).filePath(QStringLiteral("ru-subnets"));
     }
 
+    void RuSubnetUpdater::useBuiltinList()
+    {
+        RuSubnetSelection selection;
+        selection.origin = RuSubnetOrigin::BuiltIn;
+        selection.cidrs = RuTrafficCatalog::builtinCidrs();
+        applySelection(selection);
+    }
+
     void RuSubnetUpdater::loadLocal()
     {
+        if (!m_autoUpdate) {
+            useBuiltinList();
+            return;
+        }
+
         const RuSubnetDocument cached = parseRuSubnetJson(readRuSubnetCache(m_cacheDirectory));
         applySelection(selectRuSubnetList(RuSubnetDocument(), cached, RuTrafficCatalog::builtinCidrs()));
     }

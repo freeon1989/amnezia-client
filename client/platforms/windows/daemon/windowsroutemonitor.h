@@ -42,6 +42,8 @@ class WindowsRouteMonitor final : public QObject {
   static QHostAddress prefixToAddress(const IP_ADDRESS_PREFIX* dest);
 
   void flushRouteTable(QHash<IPAddress, MIB_IPFORWARD_ROW2*>& table);
+  void invalidateRouteTable();
+  bool ensureRouteTable(int family);
   void updateExclusionRoute(MIB_IPFORWARD_ROW2* data, void* table);
   void updateInterfaceMetrics(int family);
   void updateCapturedRoutes(int family);
@@ -57,6 +59,8 @@ class WindowsRouteMonitor final : public QObject {
 
   const quint64 m_luid = 0;
   HANDLE m_routeHandle = INVALID_HANDLE_VALUE;
+  PMIB_IPFORWARD_TABLE2 m_routeTable = nullptr;
+  int m_routeTableFamily = AF_UNSPEC;
 };
 
 #endif /* WINDOWSROUTEMONITOR_H */

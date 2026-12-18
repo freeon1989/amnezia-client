@@ -3,6 +3,10 @@
 #include "ruTrafficCatalog.h"
 
 #include <QHostAddress>
+#include <QSet>
+#include <QVector>
+
+#include <algorithm>
 
 namespace amnezia::ru_bypass
 {
@@ -53,11 +57,93 @@ namespace amnezia::ru_bypass
         QStringList normalized(const QStringList &values)
         {
             QStringList result;
+            QSet<QString> seen;
+            result.reserve(values.size());
+            seen.reserve(values.size());
             for (const QString &value : values) {
                 const QString trimmed = value.trimmed();
-                if (!trimmed.isEmpty() && !result.contains(trimmed))
-                    result.append(trimmed);
+                if (trimmed.isEmpty() || seen.contains(trimmed))
+                    continue;
+                seen.insert(trimmed);
+                result.append(trimmed);
             }
+            return result;
+        }
+
+        struct Ipv4Prefix
+        {
+            quint32 network = 0;
+            int length = 32;
+        };
+
+        void appendCanonical(QVector<Ipv4Prefix> &out, quint64 start, quint64 endExclusive)
+        {
+            while (start < endExclusive) {
+                const quint64 remaining = endExclusive - start;
+                const quint64 alignment = start == 0 ? 0x100000000ull : (start & (0ull - start));
+                quint64 size = 1;
+                while (size < remaining && size < alignment && size <= (quint64 { 1 } << 63)) {
+                    const quint64 doubled = size << 1;
+                    if (doubled > remaining || doubled > alignment)
+                        break;
+                    size = doubled;
+                }
+
+                int log = 0;
+                for (quint64 probe = size; probe > 1; probe >>= 1)
+                    ++log;
+                out.append({ static_cast<quint32>(start), 32 - log });
+                start += size;
+            }
+        }
+
+        QStringList collapseIpv4Cidrs(const QStringList &cidrs)
+        {
+            struct Range
+            {
+                quint64 start = 0;
+                quint64 end = 0;
+            };
+
+            QVector<Ipv4Prefix> prefixes;
+            prefixes.reserve(cidrs.size());
+            for (const QString &cidr : cidrs) {
+                quint32 network = 0;
+                int length = 0;
+                if (!parseCidr(cidr, network, length))
+                    continue;
+                prefixes.append({ network, length });
+            }
+            if (prefixes.isEmpty())
+                return {};
+
+            std::sort(prefixes.begin(), prefixes.end(), [](const Ipv4Prefix &left, const Ipv4Prefix &right) {
+                if (left.network != right.network)
+                    return left.network < right.network;
+                return left.length < right.length;
+            });
+
+            QVector<Range> ranges;
+            ranges.reserve(prefixes.size());
+            for (const Ipv4Prefix &prefix : prefixes) {
+                const quint64 size = 1ull << (32 - prefix.length);
+                const quint64 start = prefix.network;
+                const quint64 end = start + size - 1;
+                if (ranges.isEmpty() || start > ranges.last().end + 1)
+                    ranges.append({ start, end });
+                else if (end > ranges.last().end)
+                    ranges.last().end = end;
+            }
+
+            QVector<Ipv4Prefix> collapsed;
+            collapsed.reserve(prefixes.size());
+            for (const Range &range : ranges)
+                appendCanonical(collapsed, range.start, range.end + 1);
+
+            QStringList result;
+            result.reserve(collapsed.size());
+            for (const Ipv4Prefix &prefix : collapsed)
+                result.append(formatCidr(prefix.network, prefix.length));
             return result;
         }
 
@@ -83,9 +169,13 @@ namespace amnezia::ru_bypass
         QStringList unite(const QStringList &base, const QStringList &extra)
         {
             QStringList result = base;
+            QSet<QString> seen(base.cbegin(), base.cend());
+            result.reserve(base.size() + extra.size());
             for (const QString &value : extra) {
-                if (!result.contains(value))
-                    result.append(value);
+                if (seen.contains(value))
+                    continue;
+                seen.insert(value);
+                result.append(value);
             }
             return result;
         }
@@ -105,7 +195,7 @@ namespace amnezia::ru_bypass
 
                 const quint32 mask = prefix == 0 ? 0u : (0xFFFFFFFFu << (32 - prefix));
                 if ((endpointAddress & mask) != network) {
-                    result.append(formatCidr(network, prefix));
+                    result.append(cidr);
                     continue;
                 }
                 if (prefix == 32)
@@ -170,7 +260,7 @@ namespace amnezia::ru_bypass
 
     QStringList strictBlockCidrs(const QString &vpnEndpoint)
     {
-        const QStringList cidrs = RuTrafficCatalog::cidrs();
+        const QStringList cidrs = collapseIpv4Cidrs(RuTrafficCatalog::cidrs());
         return punchEndpoint(cidrs, vpnEndpoint);
     }
 

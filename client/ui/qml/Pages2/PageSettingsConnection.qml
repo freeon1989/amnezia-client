@@ -218,10 +218,13 @@ PageType {
                 }
 
                 CaptionTextType {
+                    id: ruSubnetSummary
+
                     Layout.fillWidth: true
                     Layout.topMargin: 8
 
                     visible: root.ruTrafficSupported
+                    bottomPadding: Math.max(2, ruSubnetSummary.overflow)
                     text: qsTr("Last updated: %1\nSource: %2\nSubnets: %3")
                           .arg(RuSubnetUpdater.lastUpdated.length > 0 ? RuSubnetUpdater.lastUpdated : "—")
                           .arg(root.ruSubnetSourceLabel(RuSubnetUpdater.source))
