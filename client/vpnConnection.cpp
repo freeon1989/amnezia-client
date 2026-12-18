@@ -578,7 +578,9 @@ void VpnConnection::appendSplitTunnelingConfig()
     sitesJsonArray = QJsonArray::fromStringList(ruTraffic.sites);
     appsRouteMode = static_cast<amnezia::AppsRouteMode>(ruTraffic.appsRouteMode);
     appsJsonArray = QJsonArray::fromStringList(ruTraffic.apps);
+#if !defined(Q_OS_ANDROID)
     m_vpnConfiguration.insert(amnezia::ru_bypass::ruBypassCidrsKey, QJsonArray::fromStringList(ruTraffic.bypassCidrs));
+#endif
     m_vpnConfiguration.insert(amnezia::ru_bypass::ruBlockCidrsKey, QJsonArray::fromStringList(ruTraffic.blockCidrs));
 #endif
 

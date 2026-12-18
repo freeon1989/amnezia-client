@@ -4,6 +4,7 @@ import android.os.DeadObjectException
 import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
+import android.os.TransactionTooLargeException
 import org.amnezia.vpn.util.Log
 
 private const val TAG = "IpcMessenger"
@@ -50,6 +51,9 @@ class IpcMessenger(
             Log.w(TAG, "$name messenger is dead")
             messenger = null
             onDeadObjectException()
+        } catch (e: TransactionTooLargeException) {
+            Log.e(TAG, "Binder transaction too large for the $name messenger")
+            onRemoteException()
         } catch (e: RemoteException) {
             Log.w(TAG, "Sending a message to the $name messenger failed: ${e.message}")
             onRemoteException()

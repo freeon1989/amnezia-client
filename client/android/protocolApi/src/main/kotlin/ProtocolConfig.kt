@@ -4,6 +4,8 @@ import android.net.ProxyInfo
 import android.os.Build
 import androidx.annotation.RequiresApi
 import java.net.InetAddress
+import org.amnezia.vpn.util.Log
+import org.amnezia.vpn.util.net.AndroidRouteBudget
 import org.amnezia.vpn.util.net.InetNetwork
 import org.amnezia.vpn.util.net.IpRange
 import org.amnezia.vpn.util.net.IpRangeSet
@@ -159,8 +161,18 @@ open class ProtocolConfig protected constructor(
                 }
                 ipRangeSet.remove(IpRange("127.0.0.0", 8))
                 ipRangeSet.remove(IpRange("::1", 128))
+                val expanded = ipRangeSet.subnets()
                 routes.clear()
-                ipRangeSet.subnets().forEach(::addRoute)
+                if (AndroidRouteBudget.legacyExpansionFits(expanded.size)) {
+                    expanded.forEach(::addRoute)
+                } else {
+                    Log.e(
+                        "ProtocolConfig",
+                        "Route expansion produced ${expanded.size} subnets; connecting without exclusions"
+                    )
+                    addRoute(InetNetwork("0.0.0.0", 0))
+                    addRoute(InetNetwork("2000::", 3))
+                }
             }
             // filter ipv4 and ipv6 loopback addresses
             val ipv6Loopback = InetNetwork("::1", 128)

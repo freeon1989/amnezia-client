@@ -50,6 +50,7 @@ import org.amnezia.vpn.protocol.ProtocolState.UNKNOWN
 import org.amnezia.vpn.protocol.VpnException
 import org.amnezia.vpn.protocol.VpnStartException
 import org.amnezia.vpn.protocol.putStatus
+import org.amnezia.vpn.util.net.AndroidRouteBudget
 import org.amnezia.vpn.util.LoadLibraryException
 import org.amnezia.vpn.util.Log
 import org.amnezia.vpn.util.Prefs
@@ -123,6 +124,12 @@ open class AmneziaVpnService : VpnService() {
             is VpnStartException,
             is VpnException -> onError(e.message ?: e.toString())
 
+            is IllegalStateException -> if (e.isBinderTransactionTooLarge()) {
+                onError("Android rejected the VPN route list")
+            } else {
+                throw e
+            }
+
             is JSONException,
             is BadConfigException -> onError("VPN config format error: ${e.message}")
 
@@ -130,7 +137,11 @@ open class AmneziaVpnService : VpnService() {
 
             is UnknownHostException -> onError("Unknown host")
 
-            else -> throw e
+            else -> if (e.isBinderTransactionTooLarge()) {
+                onError("Android rejected the VPN route list")
+            } else {
+                throw e
+            }
         }
     }
 
@@ -482,12 +493,13 @@ open class AmneziaVpnService : VpnService() {
 
     @MainThread
     private fun connect(vpnConfig: String? = null) {
-        if (vpnConfig == null) {
-            connectToVpn(Prefs.load(PREFS_CONFIG_KEY))
-        } else {
+        val payload = vpnConfig ?: Prefs.load<String>(PREFS_CONFIG_KEY)
+        if (vpnConfig != null)
             Prefs.save(PREFS_CONFIG_KEY, vpnConfig)
-            connectToVpn(vpnConfig)
-        }
+        val resolved = VpnConfigPayload.resolve(filesDir, payload)
+        if (payload == VpnConfigPayload.token && resolved.isEmpty())
+            Log.e(TAG, "VPN config file is missing")
+        connectToVpn(resolved)
     }
 
     @MainThread
@@ -525,7 +537,18 @@ open class AmneziaVpnService : VpnService() {
 
             vpnProto?.protocol?.let { protocol ->
                 protocol.initialize(applicationContext, protocolState, ::onError)
-                protocol.startVpn(config, Builder(), ::protect)
+                try {
+                    protocol.startVpn(config, Builder(), ::protect)
+                } catch (e: Exception) {
+                    if (!e.isBinderTransactionTooLarge() || !config.hasLargeSplitList())
+                        throw e
+                    Log.e(TAG, "VPN route list was rejected by Android Binder; connecting without subnet exclusions")
+                    config.remove("splitTunnelSites")
+                    config.put("splitTunnelType", 0)
+                    config.remove("ruBlockCidrs")
+                    config.remove("ruBypassCidrs")
+                    protocol.startVpn(config, Builder(), ::protect)
+                }
             }
         }
     }
@@ -581,6 +604,13 @@ open class AmneziaVpnService : VpnService() {
                 }
             }
         }
+    }
+
+    private fun JSONObject.hasLargeSplitList(): Boolean {
+        val sites = optJSONArray("splitTunnelSites")?.length() ?: 0
+        val blocks = optJSONArray("ruBlockCidrs")?.length() ?: 0
+        return sites > AndroidRouteBudget.maxLegacyIncludeRoutes ||
+            blocks > AndroidRouteBudget.maxLegacyIncludeRoutes
     }
 
     private fun parseConfigToJson(vpnConfig: String): JSONObject? =
