@@ -29,11 +29,11 @@ PageType {
         Image {
             anchors.centerIn: parent
 
-            width: 153
-            height: 131
+            width: 168
+            height: 168
 
-            source: "qrc:/images/amneziaLogo.svg"
-            sourceSize: Qt.size(153 * Screen.devicePixelRatio, 131 * Screen.devicePixelRatio)
+            source: "qrc:/images/appIcon.png"
+            sourceSize: Qt.size(168 * Screen.devicePixelRatio, 168 * Screen.devicePixelRatio)
             fillMode: Image.PreserveAspectFit
         }
     }

@@ -13,6 +13,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <QEvent>
+#include <QIcon>
 #include <QDir>
 #include <QSettings>
 #include <QtQuick/QQuickWindow>  
@@ -48,6 +49,7 @@ AmneziaApplication::AmneziaApplication(int &argc, char *argv[]) : AMNEZIA_BASE_C
       m_optImport   ({QStringLiteral("import")}, QStringLiteral("Import configuration from data string"), QStringLiteral("data"))
 {
     setDesktopFileName(QStringLiteral(APPLICATION_NAME));
+    setWindowIcon(QIcon(QStringLiteral(":/images/appIcon.png")));
     setQuitOnLastWindowClosed(false);
 
     // Fix config file permissions
