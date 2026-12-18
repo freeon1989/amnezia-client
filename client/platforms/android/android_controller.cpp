@@ -294,6 +294,14 @@ QJsonArray AndroidController::getAppList()
     return jsonAppList;
 }
 
+QString AndroidController::appConnectionSnapshot()
+{
+    QJniObject snapshot = callActivityMethod<jstring>("appConnectionSnapshot", "()Ljava/lang/String;");
+    if (!snapshot.isValid())
+        return QStringLiteral("{\"supported\":false,\"platform\":\"android\",\"limitation\":\"android-limited\",\"connections\":[]}");
+    return snapshot.toString();
+}
+
 QPixmap AndroidController::getAppIcon(const QString &package, QSize *size, const QSize &requestedSize)
 {
     QJniObject bitmap = callActivityMethod<jobject>("getAppIcon", "(Ljava/lang/String;II)Landroid/graphics/Bitmap;",

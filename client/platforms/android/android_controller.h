@@ -53,6 +53,7 @@ public:
     void setNavigationBarColor(unsigned int color);
     void minimizeApp();
     QJsonArray getAppList();
+    QString appConnectionSnapshot();
     QPixmap getAppIcon(const QString &package, QSize *size, const QSize &requestedSize);
     bool isNotificationPermissionGranted();
     void requestNotificationPermission();

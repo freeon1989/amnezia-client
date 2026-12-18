@@ -3392,6 +3392,16 @@ Create one from the current settings.</source>
         <source>Server health and devices</source>
         <translation>Здоровье серверов и устройства</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="96"/>
+        <source>App monitor</source>
+        <translation>Монитор приложений</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="97"/>
+        <source>Tunnel traffic and VPN probes</source>
+        <translation>Трафик туннеля и проверки VPN</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsAbout</name>
@@ -8047,6 +8057,152 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Pages2/PageMonitorDevices.qml" line="1"/>
         <source>No devices yet</source>
         <translation>Устройств пока нет</translation>
+    </message>
+</context>
+<context>
+    <name>PageAppMonitor</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Bypass applies the next time the VPN connects</source>
+        <translation>Обход применится при следующем подключении VPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Per-app traffic is not available on this system yet. Apps you already bypass are listed below.</source>
+        <translation>По приложениям трафик на этой системе пока недоступен. Ниже — приложения, которые уже в обходе.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>FreeonVPN service is not running, so live app traffic cannot be read.</source>
+        <translation>Служба FreeonVPN не запущена, поэтому живой трафик приложений прочитать нельзя.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Windows could not read the connection table.</source>
+        <translation>Windows не смог прочитать таблицу соединений.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Live per-app attribution needs Android 10 or a readable connection table.</source>
+        <translation>Живая привязка к приложениям нуждается в Android 10 или доступной таблице соединений.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>This device does not expose other apps' connections. Bypassed apps are still listed.</source>
+        <translation>Это устройство не показывает соединения других приложений. Приложения в обходе всё равно в списке.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>The traffic snapshot could not be read.</source>
+        <translation>Снимок трафика прочитать не удалось.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>App monitor</source>
+        <translation>Монитор приложений</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Polling runs only while this screen is open, or while live monitoring is on.</source>
+        <translation>Опрос идёт только пока открыт этот экран или включён живой мониторинг.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Live monitoring</source>
+        <translation>Живой мониторинг</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Probe log</source>
+        <translation>Журнал проверок</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>No VPN probes from watched apps</source>
+        <translation>Нет проверок VPN от отслеживаемых приложений</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>%1 reached %2 through the VPN</source>
+        <translation>%1 открыл %2 через VPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Apps</source>
+        <translation>Приложения</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>No app traffic yet</source>
+        <translation>Трафика приложений пока нет</translation>
+    </message>
+</context>
+<context>
+    <name>AppMonitorRow</name>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Active</source>
+        <translation>Активно</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>VPN probe</source>
+        <translation>Проверка VPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Via VPN</source>
+        <translation>Через VPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Direct</source>
+        <translation>Напрямую</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>RU</source>
+        <translation>RU</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Probe target: %1</source>
+        <translation>Цель проверки: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Recent destinations: %1</source>
+        <translation>Недавние адреса: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>In the bypass list</source>
+        <translation>В списке обхода</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Watched, no live traffic</source>
+        <translation>Отслеживается, живого трафика нет</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Bypassed</source>
+        <translation>В обходе</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Bypass VPN completely</source>
+        <translation>В полный обход VPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Stop watching</source>
+        <translation>Не следить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Watch as RU app</source>
+        <translation>Следить как RU</translation>
     </message>
 </context>
 </TS>

@@ -93,6 +93,19 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
+                text: qsTr("App monitor")
+                subtitle: qsTr("Tunnel traffic and VPN probes")
+                icon.source: "qrc:/images/controls/app.svg"
+                trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                onClicked: PageController.goToPage(PageEnum.PageAppMonitor)
+            }
+
+            ListItemType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
                 text: qsTr("Application")
                 icon.source: "qrc:/images/controls/app.svg"
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"

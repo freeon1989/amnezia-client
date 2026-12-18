@@ -95,6 +95,7 @@ namespace PageLoader
         PageUpdate,
 
         PageMonitorDevices,
+        PageAppMonitor,
     };
     Q_ENUM_NS(PageEnum)
 

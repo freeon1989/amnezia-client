@@ -527,6 +527,26 @@ if(NOT ANDROID)
         ${CMAKE_CURRENT_SOURCE_DIR}/..
     )
 
+    add_executable(test_app_monitor
+        testAppMonitor.cpp
+        ../app_monitor/appTrafficModel.cpp
+    )
+
+    target_link_libraries(test_app_monitor PRIVATE
+        Qt6::Test
+        Qt6::Core
+        Qt6::Network
+    )
+
+    target_include_directories(test_app_monitor PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
+    target_compile_definitions(test_app_monitor PRIVATE
+        RU_ANDROID_PACKAGES_FILE="${CMAKE_CURRENT_SOURCE_DIR}/../ru_bypass/data/ru_android_packages.txt"
+        RU_WINDOWS_PROCESSES_FILE="${CMAKE_CURRENT_SOURCE_DIR}/../app_monitor/data/ru_windows_processes.txt"
+    )
+
     add_subdirectory(selfHostedAdmin)
     add_subdirectory(api)
 endif()
@@ -561,6 +581,7 @@ if(NOT ANDROID)
     add_test(NAME RuTrafficTest                    COMMAND test_ru_bypass)
     add_test(NAME CountryThemeTest                 COMMAND test_country_theme)
     add_test(NAME MonitorParserTest                COMMAND test_monitor_parser)
+    add_test(NAME AppMonitorTest                   COMMAND test_app_monitor)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

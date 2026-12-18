@@ -461,6 +461,7 @@ jobs:
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
           - MonitorParserTest
+          - AppMonitorTest
 
     runs-on: ubuntu-22.04
 
@@ -591,6 +592,7 @@ jobs:
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
           - MonitorParserTest
+          - AppMonitorTest
 
     runs-on: windows-latest
 

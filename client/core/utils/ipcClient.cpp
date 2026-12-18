@@ -15,6 +15,18 @@ IpcClient& IpcClient::Instance()
     return ipcClient;
 }
 
+QSharedPointer<IpcInterfaceReplica> IpcClient::TryInterface(int waitMs)
+{
+    QSharedPointer<IpcInterfaceReplica> rep = Instance().m_interface;
+    if (rep.isNull())
+        return nullptr;
+    if (rep->isReplicaValid())
+        return rep;
+    if (waitMs > 0 && rep->waitForSource(waitMs) && rep->isReplicaValid())
+        return rep;
+    return nullptr;
+}
+
 QSharedPointer<IpcInterfaceReplica> IpcClient::Interface()
 {
     QSharedPointer<IpcInterfaceReplica> rep = Instance().m_interface;

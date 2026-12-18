@@ -263,11 +263,13 @@ set(HEADERS ${HEADERS}
 include(${CLIENT_ROOT_DIR}/ru_bypass/sources.cmake)
 include(${CLIENT_ROOT_DIR}/country_theme/sources.cmake)
 include(${CLIENT_ROOT_DIR}/monitor_integration/sources.cmake)
+include(${CLIENT_ROOT_DIR}/app_monitor/sources.cmake)
 
 set(HEADERS ${HEADERS}
     ${RU_BYPASS_HEADERS}
     ${COUNTRY_THEME_HEADERS}
     ${MONITOR_INTEGRATION_HEADERS}
+    ${APP_MONITOR_HEADERS}
 )
 set(SOURCES ${SOURCES}
     ${COMMON_FILES_CPP}
@@ -279,6 +281,7 @@ set(SOURCES ${SOURCES}
     ${RU_BYPASS_SOURCES}
     ${COUNTRY_THEME_SOURCES}
     ${MONITOR_INTEGRATION_SOURCES}
+    ${APP_MONITOR_SOURCES}
 )
 
 if(WIN32)

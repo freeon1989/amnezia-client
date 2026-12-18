@@ -87,6 +87,7 @@ qt6_add_resources(QRC ${QRC}
     ${CLIENT_QML_QRC_FILE}
     ${CMAKE_CURRENT_LIST_DIR}/server_scripts/serverScripts.qrc
     ${CMAKE_CURRENT_LIST_DIR}/ru_bypass/ru_bypass.qrc
+    ${CMAKE_CURRENT_LIST_DIR}/app_monitor/app_monitor.qrc
     ${CMAKE_CURRENT_LIST_DIR}/country_theme/country_theme.qrc
     ${CLIENT_EXTRA_QRC}
 )

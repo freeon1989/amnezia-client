@@ -1051,6 +1051,14 @@ class AmneziaActivity : QtActivity() {
     }
 
     @Suppress("unused")
+    fun appConnectionSnapshot(): String {
+        Log.v(TAG, "App connection snapshot")
+        return blockingCall(Dispatchers.IO) {
+            AppConnectionMonitor.snapshot(applicationContext)
+        }
+    }
+
+    @Suppress("unused")
     fun getAppIcon(packageName: String, width: Int, height: Int): Bitmap {
         Log.v(TAG, "Get app icon")
         return AppListProvider.getAppIcon(packageManager, packageName, width, height)

@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/app_monitor">
+        <file>data/ru_windows_processes.txt</file>
+    </qresource>
+</RCC>

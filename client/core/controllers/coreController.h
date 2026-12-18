@@ -97,6 +97,11 @@ namespace amnezia::monitor
 class MonitorController;
 }
 
+namespace amnezia::app_monitor
+{
+class AppMonitorController;
+}
+
 class CoreController : public QObject
 {
     Q_OBJECT
@@ -109,6 +114,7 @@ public:
 
     PageController* pageController() const;
     amnezia::monitor::MonitorController* monitorController() const;
+    amnezia::app_monitor::AppMonitorController* appMonitorController() const;
     void setQmlRoot();
     void checkForAppUpdates();
     void startRuSubnetUpdates();
@@ -221,6 +227,7 @@ private:
     SettingsController* m_settingsController;
     LocalProxyController* m_localProxyController;
     amnezia::monitor::MonitorController* m_monitorController = nullptr;
+    amnezia::app_monitor::AppMonitorController* m_appMonitorController = nullptr;
 
     ContainersModel* m_containersModel;
     ContainersModel* m_defaultServerContainersModel;
