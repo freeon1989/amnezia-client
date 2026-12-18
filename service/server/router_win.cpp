@@ -104,6 +104,9 @@ int RouterWin::routeAddList(const QString &gw, const QStringList &ips)
     ipfrow.dwForwardMetric4 = 0;
     ipfrow.dwForwardMetric5 = 0;
 
+    if (m_ipForwardRows.size() + ips.size() > kManyRoutesThreshold)
+        suspendWcmSvc(true);
+
     for (int i = 0; i < ips.size(); ++i) {
         QString ipWithMask = ips.at(i);
         QString ip = NetworkUtilities::ipAddressFromIpWithSubnet(ipWithMask);
@@ -144,7 +147,8 @@ int RouterWin::routeAddList(const QString &gw, const QStringList &ips)
 
     qDebug() << "Router::routeAddList finished, success: " << success_count << "/" << ips.size();
 
-    if (m_ipForwardRows.size() > 500) suspendWcmSvc(true);
+    if (m_ipForwardRows.size() <= kManyRoutesThreshold)
+        suspendWcmSvc(false);
 
     return success_count;
 }

@@ -633,18 +633,19 @@ class AmneziaActivity : QtActivity() {
     @MainThread
     private fun startVpn(vpnConfig: String) {
         getVpnProto(vpnConfig)?.let { proto ->
-            Log.v(TAG, "Proto from config: $proto, current proto: $vpnProto")
+            val payload = VpnConfigPayload.stageIfNeeded(filesDir, vpnConfig)
+            Log.v(TAG, "Proto from config: $proto, current proto: $vpnProto, payloadChars=${payload.length}")
             if (isServiceConnected) {
                 if (proto.serviceClass == vpnProto?.serviceClass) {
                     vpnProto = proto
-                    connectToVpn(vpnConfig)
+                    connectToVpn(payload)
                     return
                 }
                 doUnbindService()
             }
             vpnProto = proto
             isWaitingStatus = false
-            startVpnService(vpnConfig, proto)
+            startVpnService(payload, proto)
             doBindService()
         } ?: QtAndroidController.onServiceError()
     }

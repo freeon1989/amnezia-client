@@ -46,6 +46,7 @@ namespace amnezia::ru_bypass
 
     private:
         QString defaultCacheDirectory() const;
+        void useBuiltinList();
         void loadLocal();
         void fetchJson();
         void fetchText();

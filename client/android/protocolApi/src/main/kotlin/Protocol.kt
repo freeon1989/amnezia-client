@@ -132,19 +132,23 @@ abstract class Protocol {
             vpnBuilder.addSearchDomain(it)
         }
 
+        var includedRoutes = 0
+        var excludedRoutes = 0
+        var unsupportedExcludes = 0
         for ((inetNetwork, include) in config.routes) {
             if (include) {
-                Log.d(TAG, "addRoute: $inetNetwork")
                 vpnBuilder.addRoute(inetNetwork)
+                includedRoutes += 1
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                vpnBuilder.excludeRoute(inetNetwork)
+                excludedRoutes += 1
             } else {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    Log.d(TAG, "excludeRoute: $inetNetwork")
-                    vpnBuilder.excludeRoute(inetNetwork)
-                } else {
-                    Log.e(TAG, "Trying to exclude route $inetNetwork on old Android")
-                }
+                unsupportedExcludes += 1
             }
         }
+        Log.d(TAG, "routes included=$includedRoutes excluded=$excludedRoutes")
+        if (unsupportedExcludes > 0)
+            Log.e(TAG, "Excluded routes are not supported on this Android version: $unsupportedExcludes")
 
         for (app in config.includedApplications) {
             Log.d(TAG, "addAllowedApplication")
