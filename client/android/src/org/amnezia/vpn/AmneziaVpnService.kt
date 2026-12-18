@@ -51,6 +51,7 @@ import org.amnezia.vpn.protocol.VpnException
 import org.amnezia.vpn.protocol.VpnStartException
 import org.amnezia.vpn.protocol.putStatus
 import org.amnezia.vpn.util.net.AndroidRouteBudget
+import org.amnezia.vpn.util.net.isBinderTransactionTooLarge
 import org.amnezia.vpn.util.LoadLibraryException
 import org.amnezia.vpn.util.Log
 import org.amnezia.vpn.util.Prefs

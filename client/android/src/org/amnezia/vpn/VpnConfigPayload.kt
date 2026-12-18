@@ -38,14 +38,3 @@ object VpnConfigPayload {
         return file.readText(Charsets.UTF_8)
     }
 }
-
-fun Throwable.isBinderTransactionTooLarge(): Boolean {
-    val seen = HashSet<Throwable>()
-    var current: Throwable? = this
-    while (current != null && seen.add(current)) {
-        if (current.javaClass.name.endsWith("TransactionTooLargeException"))
-            return true
-        current = current.cause
-    }
-    return false
-}
