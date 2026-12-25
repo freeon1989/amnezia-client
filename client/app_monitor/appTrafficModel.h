@@ -32,6 +32,8 @@ namespace amnezia::app_monitor
         bool active = false;
         QStringList destinations;
         QStringList probeTargets;
+
+        bool operator==(const AppTrafficRow &other) const = default;
     };
 
     struct SnapshotParse

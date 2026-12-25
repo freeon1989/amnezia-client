@@ -138,6 +138,30 @@ namespace amnezia::app_monitor
 
     void AppTrafficListModel::setRows(const QVector<AppTrafficRow> &rows)
     {
+        if (rows == m_rows)
+            return;
+
+        bool sameOrder = rows.size() == m_rows.size();
+        if (sameOrder) {
+            for (int i = 0; i < rows.size(); ++i) {
+                if (!sameAppId(rows.at(i).appId, m_rows.at(i).appId)) {
+                    sameOrder = false;
+                    break;
+                }
+            }
+        }
+
+        if (sameOrder) {
+            for (int i = 0; i < rows.size(); ++i) {
+                if (rows.at(i) == m_rows.at(i))
+                    continue;
+                m_rows[i] = rows.at(i);
+                const QModelIndex changed = index(i);
+                emit dataChanged(changed, changed);
+            }
+            return;
+        }
+
         const bool countDiffers = rows.size() != m_rows.size();
         beginResetModel();
         m_rows = rows;

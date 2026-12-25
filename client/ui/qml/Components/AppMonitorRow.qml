@@ -44,6 +44,8 @@ Item {
                 visible: root.phoneApps
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
+                asynchronous: true
+                cache: true
                 source: root.phoneApps ? "image://installedAppImage/" + root.appId : ""
                 sourceSize.width: 32
                 sourceSize.height: 32

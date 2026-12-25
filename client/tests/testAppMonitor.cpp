@@ -249,6 +249,9 @@ private slots:
         QVERIFY(!browser->bypassed);
         QVERIFY(!browser->active);
         QCOMPARE(browser->appName, QStringLiteral("Browser"));
+
+        const QVector<AppTrafficRow> again = classifyAppTraffic(request);
+        QVERIFY(again == rows);
     }
 
     void bypassedAndIdleAppsStayInTheList()
