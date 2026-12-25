@@ -21,6 +21,7 @@ Item {
     property bool active: false
     property string destinations
     property string probeTargets
+    property bool phoneApps: Qt.platform.os === "android"
 
     implicitHeight: column.implicitHeight + 16
 
@@ -38,6 +39,17 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
+
+            Image {
+                visible: root.phoneApps
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 32
+                asynchronous: true
+                cache: true
+                source: root.phoneApps ? "image://installedAppImage/" + root.appId : ""
+                sourceSize.width: 32
+                sourceSize.height: 32
+            }
 
             BodyTextType {
                 Layout.fillWidth: true
@@ -106,18 +118,41 @@ Item {
 
         CaptionTextType {
             Layout.fillWidth: true
-            visible: root.destinations === "" && !root.active && (root.bypassed || root.watched)
-            text: root.bypassed ? qsTr("In the bypass list") : qsTr("Watched, no live traffic")
+            visible: root.destinations === "" && !root.active && (root.bypassed || root.watched || root.phoneApps)
+            text: root.bypassed ? qsTr("Russia traffic goes direct")
+                                : (root.phoneApps ? qsTr("External traffic goes through the VPN")
+                                                  : (root.watched ? qsTr("Watched, no live traffic") : qsTr("In the bypass list")))
             color: AmneziaStyle.color.textTertiary
         }
 
         ButtonType {
             Layout.fillWidth: true
+            visible: !root.phoneApps
             text: root.bypassed ? qsTr("Bypassed") : qsTr("Bypass VPN completely")
             size: ButtonType.Small
             variant: root.bypassed ? ButtonType.Secondary : ButtonType.Primary
 
             onClicked: AppMonitorController.toggleBypass(root.appId)
+        }
+
+        ButtonType {
+            Layout.fillWidth: true
+            visible: root.phoneApps
+            text: qsTr("Russia · direct")
+            size: ButtonType.Small
+            variant: root.bypassed ? ButtonType.Primary : ButtonType.Secondary
+
+            onClicked: AppMonitorController.setRussiaDirect(root.appId)
+        }
+
+        ButtonType {
+            Layout.fillWidth: true
+            visible: root.phoneApps
+            text: qsTr("External · VPN")
+            size: ButtonType.Small
+            variant: root.bypassed ? ButtonType.Secondary : ButtonType.Primary
+
+            onClicked: AppMonitorController.setExternalVpn(root.appId)
         }
 
         ButtonType {

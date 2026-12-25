@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonValue>
 
 #include "secureQSettings.h"
 
@@ -106,6 +107,7 @@ namespace amnezia::app_monitor
         case ActiveRole: return row.active;
         case DestinationsRole: return row.destinations.join(QStringLiteral(" · "));
         case ProbeTargetsRole: return row.probeTargets.join(QStringLiteral(" · "));
+        case SearchTextRole: return row.appName + QLatin1Char(' ') + row.appId;
         default: return {};
         }
     }
@@ -125,6 +127,7 @@ namespace amnezia::app_monitor
             { ActiveRole, "active" },
             { DestinationsRole, "destinations" },
             { ProbeTargetsRole, "probeTargets" },
+            { SearchTextRole, "searchText" },
         };
     }
 
@@ -135,6 +138,30 @@ namespace amnezia::app_monitor
 
     void AppTrafficListModel::setRows(const QVector<AppTrafficRow> &rows)
     {
+        if (rows == m_rows)
+            return;
+
+        bool sameOrder = rows.size() == m_rows.size();
+        if (sameOrder) {
+            for (int i = 0; i < rows.size(); ++i) {
+                if (!sameAppId(rows.at(i).appId, m_rows.at(i).appId)) {
+                    sameOrder = false;
+                    break;
+                }
+            }
+        }
+
+        if (sameOrder) {
+            for (int i = 0; i < rows.size(); ++i) {
+                if (rows.at(i) == m_rows.at(i))
+                    continue;
+                m_rows[i] = rows.at(i);
+                const QModelIndex changed = index(i);
+                emit dataChanged(changed, changed);
+            }
+            return;
+        }
+
         const bool countDiffers = rows.size() != m_rows.size();
         beginResetModel();
         m_rows = rows;
@@ -170,11 +197,34 @@ namespace amnezia::app_monitor
                 [this](amnezia::AppsRouteMode) { publish(); });
         connect(m_appSettings, &SecureAppSettingsRepository::appsSplitTunnelingEnabledChanged, this,
                 [this](bool) { publish(); });
+        loadInstalledApps();
         publish();
         if (m_live) {
             applyTimer();
             QTimer::singleShot(0, this, &AppMonitorController::refresh);
         }
+    }
+
+    void AppMonitorController::setRussiaDirect(const QString &appId)
+    {
+        const QString id = appId.trimmed();
+        if (id.isEmpty() || !m_splitTunneling || !m_appSettings)
+            return;
+        if (currentBypassed(id))
+            return;
+        enableBypass(id);
+        publish();
+        emit bypassChanged(true);
+    }
+
+    void AppMonitorController::setExternalVpn(const QString &appId)
+    {
+        const QString id = appId.trimmed();
+        if (id.isEmpty() || !m_splitTunneling || !m_appSettings)
+            return;
+        disableBypass(id);
+        publish();
+        emit bypassChanged(false);
     }
 
     bool AppMonitorController::liveMonitoring() const
@@ -236,8 +286,10 @@ namespace amnezia::app_monitor
         if (active)
             m_serviceMisses = 0;
         applyTimer();
-        if (active)
+        if (active) {
+            loadInstalledApps();
             refresh();
+        }
     }
 
     void AppMonitorController::refresh()
@@ -308,6 +360,27 @@ namespace amnezia::app_monitor
         publish();
     }
 
+    void AppMonitorController::loadInstalledApps()
+    {
+#if defined(Q_OS_ANDROID)
+        m_installedIds.clear();
+        m_installedNames.clear();
+        const QJsonArray apps = AndroidController::instance()->getMonitorAppList();
+        for (const QJsonValue &value : apps) {
+            const QJsonObject object = value.toObject();
+            const QString packageName = object.value(QStringLiteral("package")).toString().trimmed();
+            if (packageName.isEmpty())
+                continue;
+            const QString name = object.value(QStringLiteral("name")).toString().trimmed();
+            m_installedIds.append(packageName);
+            m_installedNames.append(name.isEmpty() ? packageName : name);
+        }
+#else
+        m_installedIds.clear();
+        m_installedNames.clear();
+#endif
+    }
+
     void AppMonitorController::applyTimer()
     {
 #if !defined(Q_OS_WIN) && !defined(Q_OS_ANDROID)
@@ -342,7 +415,7 @@ namespace amnezia::app_monitor
         const int routeMode = m_appSettings ? static_cast<int>(m_appSettings->appsRouteMode()) : 0;
         const QStringList userWatched = m_settings->value(QLatin1String(kWatchedKey)).toStringList();
 
-        QStringList knownIds = exceptIds + userWatched;
+        QStringList knownIds = exceptIds + userWatched + m_installedIds;
         for (const ConnectionRecord &connection : connections)
             knownIds.append(connection.appId);
 
@@ -373,6 +446,13 @@ namespace amnezia::app_monitor
                 request.idleAppIds.append(id);
                 request.idleNames.append(QString());
             }
+        }
+        for (int i = 0; i < m_installedIds.size(); ++i) {
+            const QString id = m_installedIds.at(i);
+            if (id.isEmpty() || listContainsApp(request.idleAppIds, id))
+                continue;
+            request.idleAppIds.append(id);
+            request.idleNames.append(i < m_installedNames.size() ? m_installedNames.at(i) : QString());
         }
 
         const QVector<AppTrafficRow> rows = classifyAppTraffic(request);
@@ -510,7 +590,7 @@ namespace amnezia::app_monitor
     void AppMonitorController::disableBypass(const QString &appId)
     {
         const amnezia::AppsRouteMode mode = m_splitTunneling->getRouteMode();
-        if (m_appSettings->isAppsSplitTunnelingEnabled() && mode == amnezia::AppsRouteMode::VpnOnlyForwardApps) {
+        if (mode == amnezia::AppsRouteMode::VpnOnlyForwardApps) {
             addToCurrent(appId);
             removeFromMode(amnezia::AppsRouteMode::VpnAllExceptApps, appId);
             return;

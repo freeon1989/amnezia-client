@@ -35,7 +35,8 @@ namespace amnezia::app_monitor
             ProbeRole,
             ActiveRole,
             DestinationsRole,
-            ProbeTargetsRole
+            ProbeTargetsRole,
+            SearchTextRole
         };
 
         explicit AppTrafficListModel(QObject *parent = nullptr);
@@ -80,6 +81,8 @@ namespace amnezia::app_monitor
         Q_INVOKABLE void setScreenActive(bool active);
         Q_INVOKABLE void refresh();
         Q_INVOKABLE void toggleBypass(const QString &appId);
+        Q_INVOKABLE void setRussiaDirect(const QString &appId);
+        Q_INVOKABLE void setExternalVpn(const QString &appId);
         Q_INVOKABLE void toggleWatch(const QString &appId);
 
     signals:
@@ -102,6 +105,7 @@ namespace amnezia::app_monitor
         };
 
         void applyTimer();
+        void loadInstalledApps();
         void publish();
         QByteArray takeSnapshot();
         void noteProbes(const QVector<AppTrafficRow> &rows);
@@ -124,6 +128,8 @@ namespace amnezia::app_monitor
         AppTrafficListModel m_apps;
         QTimer m_timer;
         QVector<ConnectionRecord> m_connections;
+        QStringList m_installedIds;
+        QStringList m_installedNames;
         QVector<ProbeLogEntry> m_probeLog;
         QHash<QString, QString> m_hostByIp;
         QHash<int, QString> m_lookupIds;

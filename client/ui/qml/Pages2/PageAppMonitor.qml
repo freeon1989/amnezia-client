@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import SortFilterProxyModel 0.2
+
 import Style 1.0
 
 import "./"
@@ -11,6 +13,8 @@ import "../Components"
 
 PageType {
     id: root
+
+    property string appQuery
 
     Component.onCompleted: AppMonitorController.setScreenActive(true)
     Component.onDestruction: AppMonitorController.setScreenActive(false)
@@ -36,7 +40,7 @@ PageType {
         case "android-old":
             return qsTr("Live per-app attribution needs Android 10 or a readable connection table.")
         case "android-limited":
-            return qsTr("This device does not expose other apps' connections. Bypassed apps are still listed.")
+            return qsTr("This device hides other apps' connections. Installed apps are listed below. Russia traffic can go direct, and external traffic can go through the VPN.")
         case "unreadable":
             return qsTr("The traffic snapshot could not be read.")
         default:
@@ -59,7 +63,15 @@ PageType {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            model: AppMonitorController.apps
+            model: SortFilterProxyModel {
+                id: proxyApps
+                sourceModel: AppMonitorController.apps
+                filters: RegExpFilter {
+                    roleName: "searchText"
+                    pattern: root.appQuery === "" ? ".*" : (".*" + root.appQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*")
+                    caseSensitivity: Qt.CaseInsensitive
+                }
+            }
             spacing: 0
             bottomMargin: 16 + PageController.safeAreaBottomMargin
 
@@ -173,6 +185,16 @@ PageType {
                     text: qsTr("Apps")
                     color: AmneziaStyle.color.textTertiary
                 }
+
+                SearchFieldType {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 16
+                    Layout.rightMargin: 16
+                    Layout.topMargin: 8
+                    visible: Qt.platform.os === "android"
+                    placeholderText: qsTr("Name or package")
+                    onTextChanged: root.appQuery = text
+                }
             }
 
             delegate: Item {
@@ -227,10 +249,12 @@ PageType {
                     anchors.rightMargin: 16
                     anchors.topMargin: 12
 
-                    visible: AppMonitorController.apps.count === 0
+                    visible: appsView.count === 0
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: qsTr("No app traffic yet")
+                    text: root.appQuery !== "" ? qsTr("No apps match this search")
+                                               : (Qt.platform.os === "android" ? qsTr("No apps to show yet")
+                                                                               : qsTr("No app traffic yet"))
                     color: AmneziaStyle.color.textSecondary
                 }
             }

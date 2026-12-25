@@ -294,6 +294,13 @@ QJsonArray AndroidController::getAppList()
     return jsonAppList;
 }
 
+QJsonArray AndroidController::getMonitorAppList()
+{
+    QJniObject appList = callActivityMethod<jstring>("getMonitorAppList", "()Ljava/lang/String;");
+    QJsonArray jsonAppList = QJsonDocument::fromJson(appList.toString().toUtf8()).array();
+    return jsonAppList;
+}
+
 QString AndroidController::appConnectionSnapshot()
 {
     QJniObject snapshot = callActivityMethod<jstring>("appConnectionSnapshot", "()Ljava/lang/String;");

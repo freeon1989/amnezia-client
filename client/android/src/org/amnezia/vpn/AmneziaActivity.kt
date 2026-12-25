@@ -1051,6 +1051,14 @@ class AmneziaActivity : QtActivity() {
     }
 
     @Suppress("unused")
+    fun getMonitorAppList(): String {
+        Log.v(TAG, "Get monitor app list")
+        return blockingCall(Dispatchers.IO) {
+            AppListProvider.getMonitorAppList(packageManager, packageName)
+        }
+    }
+
+    @Suppress("unused")
     fun appConnectionSnapshot(): String {
         Log.v(TAG, "App connection snapshot")
         return blockingCall(Dispatchers.IO) {
