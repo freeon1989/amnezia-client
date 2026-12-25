@@ -33,7 +33,14 @@ namespace amnezia::app_monitor
         QStringList destinations;
         QStringList probeTargets;
 
-        bool operator==(const AppTrafficRow &other) const = default;
+        bool operator==(const AppTrafficRow &other) const
+        {
+            return appId == other.appId && appName == other.appName && viaTunnel == other.viaTunnel
+                    && direct == other.direct && bypassed == other.bypassed && watched == other.watched
+                    && userWatched == other.userWatched && catalogWatched == other.catalogWatched
+                    && probe == other.probe && active == other.active && destinations == other.destinations
+                    && probeTargets == other.probeTargets;
+        }
     };
 
     struct SnapshotParse
