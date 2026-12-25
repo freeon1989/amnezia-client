@@ -288,6 +288,7 @@ private slots:
     {
         const QString app = QStringLiteral("C:/Apps/bank.exe");
         QVERIFY(!appIsBypassed(app, false, 2, { app }, {}));
+        QVERIFY(!appIsBypassed(app, false, 1, {}, { QStringLiteral("C:/Apps/other.exe") }));
         QVERIFY(!appIsBypassed(app, true, 0, { app }, {}));
         QVERIFY(appIsBypassed(app, true, 2, { QStringLiteral("c:/apps/bank.exe") }, {}));
         QVERIFY(!appIsBypassed(app, true, 2, {}, {}));

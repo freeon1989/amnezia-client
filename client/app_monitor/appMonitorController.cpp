@@ -198,8 +198,6 @@ namespace amnezia::app_monitor
         const QString id = appId.trimmed();
         if (id.isEmpty() || !m_splitTunneling || !m_appSettings)
             return;
-        if (!currentBypassed(id))
-            return;
         disableBypass(id);
         publish();
         emit bypassChanged(false);
@@ -568,7 +566,7 @@ namespace amnezia::app_monitor
     void AppMonitorController::disableBypass(const QString &appId)
     {
         const amnezia::AppsRouteMode mode = m_splitTunneling->getRouteMode();
-        if (m_appSettings->isAppsSplitTunnelingEnabled() && mode == amnezia::AppsRouteMode::VpnOnlyForwardApps) {
+        if (mode == amnezia::AppsRouteMode::VpnOnlyForwardApps) {
             addToCurrent(appId);
             removeFromMode(amnezia::AppsRouteMode::VpnAllExceptApps, appId);
             return;

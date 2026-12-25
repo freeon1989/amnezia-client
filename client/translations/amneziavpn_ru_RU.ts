@@ -8088,8 +8088,8 @@ Remove the server from the app to continue.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
-        <source>This device does not expose other apps' connections. Bypassed apps are still listed.</source>
-        <translation>Это устройство не показывает соединения других приложений. Приложения в обходе всё равно в списке.</translation>
+        <source>This device hides other apps' connections. Installed apps are listed below. Russia traffic can go direct, and external traffic can go through the VPN.</source>
+        <translation>Это устройство скрывает соединения других приложений. Ниже показаны установленные приложения. Трафик в РФ можно пустить напрямую, а внешний — через VPN.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
@@ -8135,6 +8135,21 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
         <source>No app traffic yet</source>
         <translation>Трафика приложений пока нет</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>Name or package</source>
+        <translation>Имя или пакет</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>No apps match this search</source>
+        <translation>Нет приложений по этому запросу</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageAppMonitor.qml" line="1"/>
+        <source>No apps to show yet</source>
+        <translation>Приложений пока нет</translation>
     </message>
 </context>
 <context>
@@ -8203,6 +8218,26 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
         <source>Watch as RU app</source>
         <translation>Следить как RU</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Russia traffic goes direct</source>
+        <translation>Трафик в РФ идёт напрямую</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>External traffic goes through the VPN</source>
+        <translation>Внешний трафик идёт через VPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>Russia · direct</source>
+        <translation>В РФ · напрямую</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/AppMonitorRow.qml" line="1"/>
+        <source>External · VPN</source>
+        <translation>Внешние · через VPN</translation>
     </message>
 </context>
 </TS>
