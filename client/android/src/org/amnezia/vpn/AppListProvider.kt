@@ -24,6 +24,32 @@ object AppListProvider {
         return jsonArray.toString()
     }
 
+    fun getMonitorAppList(pm: PackageManager, selfPackageName: String): String {
+        val jsonArray = JSONArray()
+        val installed = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getInstalledApplications(0)
+        }
+        installed
+            .filter { it.packageName != selfPackageName }
+            .filter { keepMonitorApp(it, pm) }
+            .map { App(it, pm) }
+            .sortedWith(App::compareTo)
+            .map(App::toJson)
+            .forEach(jsonArray::put)
+        return jsonArray.toString()
+    }
+
+    private fun keepMonitorApp(info: ApplicationInfo, pm: PackageManager): Boolean {
+        val system = info.flags and ApplicationInfo.FLAG_SYSTEM != 0
+        val updated = info.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
+        if (!system || updated)
+            return true
+        return pm.getLaunchIntentForPackage(info.packageName) != null
+    }
+
     fun getAppIcon(pm: PackageManager, packageName: String, width: Int, height: Int): Bitmap {
         val icon = try {
             pm.getApplicationIcon(packageName)
@@ -39,6 +65,14 @@ object AppListProvider {
 }
 
 private class App(pi: PackageInfo, pm: PackageManager, ai: ApplicationInfo? = pi.applicationInfo) : Comparable<App> {
+    constructor(ai: ApplicationInfo, pm: PackageManager) : this(
+        PackageInfo().apply {
+            packageName = ai.packageName
+            applicationInfo = ai
+        },
+        pm,
+        ai
+    )
     val name: String?
     val packageName: String = pi.packageName
     val icon: Boolean = (ai?.icon ?: 0) != 0

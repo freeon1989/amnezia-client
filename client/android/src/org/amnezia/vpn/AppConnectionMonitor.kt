@@ -76,8 +76,8 @@ object AppConnectionMonitor {
         val root = JSONObject()
         root.put("supported", true)
         root.put("platform", "android")
-        if (!foreignOwner && sockets.isNotEmpty())
-            root.put("limitation", "android-limited")
+        if (!foreignOwner)
+            root.put("limitation", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) "android-limited" else "android-old")
         root.put("connections", connections)
         return root.toString()
     }

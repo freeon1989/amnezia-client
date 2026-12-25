@@ -220,6 +220,37 @@ private slots:
         QVERIFY(!rows.at(0).probeTargets.contains(QStringLiteral("198.51.100.20")));
     }
 
+    void installedPhoneAppsStayVisibleWithoutConnections()
+    {
+        ClassifyRequest request;
+        request.idleAppIds = { QStringLiteral("ru.sberbankmobile"), QStringLiteral("com.example.browser") };
+        request.idleNames = { QStringLiteral("Sber"), QStringLiteral("Browser") };
+        request.bypassedAppIds = { QStringLiteral("ru.sberbankmobile") };
+        request.androidPackages = packages();
+        request.windowsProcesses = processes();
+
+        const QVector<AppTrafficRow> rows = classifyAppTraffic(request);
+        QCOMPARE(rows.size(), 2);
+
+        const AppTrafficRow *sber = nullptr;
+        const AppTrafficRow *browser = nullptr;
+        for (const AppTrafficRow &row : rows) {
+            if (row.appId == QLatin1String("ru.sberbankmobile"))
+                sber = &row;
+            if (row.appId == QLatin1String("com.example.browser"))
+                browser = &row;
+        }
+        QVERIFY(sber);
+        QVERIFY(browser);
+        QVERIFY(sber->bypassed);
+        QVERIFY(!sber->active);
+        QVERIFY(sber->catalogWatched);
+        QCOMPARE(sber->appName, QStringLiteral("Sber"));
+        QVERIFY(!browser->bypassed);
+        QVERIFY(!browser->active);
+        QCOMPARE(browser->appName, QStringLiteral("Browser"));
+    }
+
     void bypassedAndIdleAppsStayInTheList()
     {
         ClassifyRequest request;
