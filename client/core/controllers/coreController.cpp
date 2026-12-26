@@ -262,16 +262,11 @@ void CoreController::initControllers()
     setQmlContextProperty("UpdateController", m_updateUiController);
 
     qRegisterMetaType<Vpn::ConnectionState>();
-    m_monitorController = new amnezia::monitor::MonitorController(m_settings, this);
+    m_monitorController = new amnezia::monitor::MonitorController(m_settings, m_serversController, this);
     setQmlContextProperty("MonitorController", m_monitorController);
     m_appMonitorController = new amnezia::app_monitor::AppMonitorController(
             m_settings, m_appSettingsRepository, m_appSplitTunnelingController, this);
     setQmlContextProperty("AppMonitorController", m_appMonitorController);
-    connect(m_connectionController, &ConnectionController::connectionStateChanged, m_monitorController,
-            [monitor = m_monitorController](Vpn::ConnectionState state) {
-                monitor->setVpnConnected(state == Vpn::ConnectionState::Connected);
-            },
-            Qt::QueuedConnection);
 
     m_ruSubnetUpdater = new amnezia::ru_bypass::RuSubnetUpdater(this);
     setQmlContextProperty(QStringLiteral("RuSubnetUpdater"), m_ruSubnetUpdater);

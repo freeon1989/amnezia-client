@@ -21,6 +21,8 @@ namespace amnezia::monitor
         QString blockVerdict;
         int peersOnline = -1;
         int peersTotal = -1;
+        qint64 uptimeSec = -1;
+        double trafficBytesPerSec = -1;
         QString themeCode;
     };
 

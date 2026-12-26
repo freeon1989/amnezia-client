@@ -24,7 +24,6 @@
         <file>Components/MonitorDeviceRow.qml</file>
         <file>Components/AppMonitorRow.qml</file>
         <file>Components/MonitorServerCard.qml</file>
-        <file>Components/MonitorSettingsForm.qml</file>
         <file>Components/HomeSplitTunnelingDrawer.qml</file>
         <file>Components/InstalledAppsDrawer.qml</file>
         <file>Components/QuestionDrawer.qml</file>

@@ -167,7 +167,7 @@ PageType {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: parent.width - 32
 
-                visible: MonitorController.enabled && MonitorController.reachable
+                visible: MonitorController.reachable
                 largeText: true
                 maximumLineCount: 2
                 text: MonitorController.statusPillText

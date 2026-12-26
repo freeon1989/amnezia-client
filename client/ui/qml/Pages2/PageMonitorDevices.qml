@@ -66,8 +66,27 @@ PageType {
                 width: devicesView.width
                 spacing: 0
 
-                MonitorSettingsForm {
+                CaptionTextType {
                     Layout.fillWidth: true
+                    Layout.leftMargin: 16
+                    Layout.rightMargin: 16
+                    Layout.topMargin: 8
+                    visible: MonitorController.statusText !== ""
+                    text: MonitorController.statusText
+                    color: MonitorController.reachable ? AmneziaStyle.color.textTertiary : AmneziaStyle.color.statusWarning
+                }
+
+                ButtonType {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 16
+                    Layout.rightMargin: 16
+                    Layout.topMargin: 8
+
+                    text: qsTr("Refresh")
+                    variant: ButtonType.Tonal
+                    loading: MonitorController.refreshing
+
+                    onClicked: MonitorController.refresh()
                 }
 
                 BodyTextType {
@@ -96,6 +115,8 @@ PageType {
                         pingText: modelData.pingText || ""
                         cpuText: modelData.cpuText || ""
                         ramText: modelData.ramText || ""
+                        uptimeText: modelData.uptimeText || ""
+                        trafficText: modelData.trafficText || ""
                         blockAlert: !!modelData.blockAlert
                         peersOnline: modelData.peersOnline === undefined ? -1 : modelData.peersOnline
                         peersTotal: modelData.peersTotal === undefined ? -1 : modelData.peersTotal
