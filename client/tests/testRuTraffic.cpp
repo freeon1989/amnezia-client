@@ -426,6 +426,22 @@ private slots:
         QVERIFY(listCovers(punched, QStringLiteral("51.0.0.2")));
     }
 
+    void wireGuardFamilyKeepsDaemonExclusionRoutesAfterConnect()
+    {
+        QVERIFY(!ruBypassNeedsConnectedRouteRewrite(true));
+        QVERIFY(ruBypassNeedsConnectedRouteRewrite(false));
+
+        RuSplitTunnelRequest request;
+        request.mode = RuTrafficMode::Bypass;
+        request.routeMode = 0;
+        request.vpnEndpoint = QStringLiteral("203.0.113.10");
+        const RuSplitTunnelResult result = applyRuTraffic(request);
+        QCOMPARE(result.routeMode, 2);
+        QVERIFY(!result.sites.isEmpty());
+        QCOMPARE(result.bypassCidrs, result.sites);
+        QVERIFY(result.sites.contains(QStringLiteral("77.88.0.0/18")));
+    }
+
     void catalogOverrideIsACopyAndRestoresBuiltin()
     {
         const QStringList replacement = { QStringLiteral("51.0.0.0/32"), QStringLiteral("51.0.0.1/32") };

@@ -35,6 +35,7 @@ namespace amnezia::ru_bypass
     bool cidrContains(const QString &cidr, const QString &address);
     QStringList strictBlockCidrs(const QString &vpnEndpoint = QString());
     RuSplitTunnelResult applyRuTraffic(const RuSplitTunnelRequest &request);
+    bool ruBypassNeedsConnectedRouteRewrite(bool tunnelOwnsExclusionRoutes);
 
 }
 
