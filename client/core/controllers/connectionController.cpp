@@ -15,6 +15,7 @@
 #include "core/utils/protocolEnum.h"
 #include "core/models/containerConfig.h"
 #include "core/models/protocolConfig.h"
+#include "core/utils/serverEndpoint.h"
 
 using namespace amnezia;
 using namespace ProtocolUtils;
@@ -297,6 +298,15 @@ QJsonObject ConnectionController::createConnectionConfiguration(const QPair<QStr
         const QString cascadePort = vpnConfigData.value(configKey::cascadePort).toString();
         if (!cascadePort.isEmpty()) {
             vpnConfigData[configKey::port] = cascadePort.toInt();
+        }
+        if (vpnConfigData.value(configKey::hostName).toString().isEmpty() && !hostName.isEmpty()) {
+            vpnConfigData[configKey::hostName] = hostName;
+        }
+        if (portFromJsonValue(vpnConfigData.value(configKey::port)) <= 0) {
+            const int serverPort = processedConfig.port().toInt();
+            if (serverPort > 0) {
+                vpnConfigData[configKey::port] = serverPort;
+            }
         }
     }
 

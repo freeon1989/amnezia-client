@@ -11,6 +11,7 @@
 #include "../../../core/protocols/protocolUtils.h"
 #include "../../../core/utils/constants/configKeys.h"
 #include "../../../core/utils/constants/protocolConstants.h"
+#include "core/utils/serverEndpoint.h"
 
 using namespace amnezia;
 using namespace ProtocolUtils;
@@ -171,7 +172,8 @@ AwgServerConfig AwgServerConfig::fromJson(const QJsonObject& json)
 {
     AwgServerConfig config;
     
-    config.port = json.value(configKey::port).toString();
+    const int serverPort = portFromJsonValue(json.value(configKey::port));
+    config.port = serverPort > 0 ? QString::number(serverPort) : json.value(configKey::port).toString();
     config.cascadeEndpoint = json.value(configKey::cascadeEndpoint).toString();
     config.cascadePort = json.value(configKey::cascadePort).toString();
     config.transportProto = json.value(configKey::transportProto).toString();
@@ -361,7 +363,16 @@ AwgClientConfig AwgClientConfig::fromJson(const QJsonObject& json)
     
     config.nativeConfig = json.value(configKey::config).toString();
     config.hostName = json.value(configKey::hostName).toString();
-    config.port = json.value(configKey::port).toInt(0);
+    config.port = portFromJsonValue(json.value(configKey::port));
+    if (config.hostName.isEmpty() || config.port <= 0) {
+        const ServerEndpoint nativeEndpoint = endpointFromNativeConfig(config.nativeConfig);
+        if (config.hostName.isEmpty()) {
+            config.hostName = nativeEndpoint.host;
+        }
+        if (config.port <= 0) {
+            config.port = nativeEndpoint.port;
+        }
+    }
     config.cascadeEndpoint = json.value(configKey::cascadeEndpoint).toString();
     config.cascadePort = json.value(configKey::cascadePort).toString();
     config.clientIp = json.value(configKey::clientIp).toString();

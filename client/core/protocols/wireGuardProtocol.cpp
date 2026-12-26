@@ -4,8 +4,8 @@
 #include <QTcpSocket>
 #include <QThread>
 
-#include "wireGuardProtocol.h"
 #include "core/utils/networkUtilities.h"
+#include "wireGuardProtocol.h"
 
 #include "mozilla/localsocketcontroller.h"
 
@@ -15,12 +15,13 @@ WireguardProtocol::WireguardProtocol(const QJsonObject &configuration, QObject *
     m_impl.reset(new LocalSocketController());
     connect(m_impl.get(), &ControllerImpl::connected, this,
             [this](const QString &pubkey, const QDateTime &connectionTimestamp) {
+                Q_UNUSED(pubkey);
+                Q_UNUSED(connectionTimestamp);
+                stopTimeoutTimer();
                 setConnectionState(Vpn::ConnectionState::Connected);
             });
     connect(m_impl.get(), &ControllerImpl::statusUpdated, this,
-            [this](const QString& serverIpv4Gateway,
-                   const QString& deviceIpv4Address, uint64_t txBytes,
-                   uint64_t rxBytes) {
+            [this](const QString &serverIpv4Gateway, const QString &deviceIpv4Address, uint64_t txBytes, uint64_t rxBytes) {
                 const QString previousGateway = m_vpnGateway;
                 const QString previousLocal = m_vpnLocalAddress;
 
@@ -31,14 +32,22 @@ WireguardProtocol::WireguardProtocol(const QJsonObject &configuration, QObject *
                     m_vpnLocalAddress = deviceIpv4Address;
                 }
 
-                if ((!m_vpnGateway.isEmpty() && m_vpnGateway != previousGateway) ||
-                    (!m_vpnLocalAddress.isEmpty() && m_vpnLocalAddress != previousLocal)) {
+                if ((!m_vpnGateway.isEmpty() && m_vpnGateway != previousGateway)
+                    || (!m_vpnLocalAddress.isEmpty() && m_vpnLocalAddress != previousLocal)) {
                     emit tunnelAddressesUpdated(m_vpnGateway, m_vpnLocalAddress);
                 }
             });
 
     connect(m_impl.get(), &ControllerImpl::disconnected, this,
             [this]() { setConnectionState(Vpn::ConnectionState::Disconnected); });
+    connect(m_impl.get(), &ControllerImpl::initialized, this,
+            [this](bool status, bool connected, const QDateTime &connectionTimestamp) {
+                Q_UNUSED(connected);
+                Q_UNUSED(connectionTimestamp);
+                if (!status) {
+                    setLastError(ErrorCode::AmneziaServiceConnectionFailed);
+                }
+            });
     m_impl->initialize(nullptr, nullptr);
 }
 
@@ -53,6 +62,7 @@ void WireguardProtocol::stop()
     if (guardStop()) {
         return;
     }
+    stopTimeoutTimer();
     stopMzImpl();
 }
 
@@ -60,7 +70,8 @@ ErrorCode WireguardProtocol::startMzImpl()
 {
     QString protocolName = m_rawConfig.value("protocol").toString();
     QJsonObject vpnConfigData = m_rawConfig.value(protocolName + "_config_data").toObject();
-    vpnConfigData[configKey::hostName] = NetworkUtilities::getIPAddress(vpnConfigData.value(configKey::hostName).toString());
+    vpnConfigData[configKey::hostName] =
+            NetworkUtilities::getIPAddress(vpnConfigData.value(configKey::hostName).toString());
     m_rawConfig.insert(protocolName + "_config_data", vpnConfigData);
     m_rawConfig[configKey::hostName] = NetworkUtilities::getIPAddress(m_rawConfig[configKey::hostName].toString());
 
@@ -74,9 +85,9 @@ ErrorCode WireguardProtocol::stopMzImpl()
     return ErrorCode::NoError;
 }
 
-
 ErrorCode WireguardProtocol::start()
 {
     resetStopGuard();
+    startTimeoutTimer();
     return startMzImpl();
 }

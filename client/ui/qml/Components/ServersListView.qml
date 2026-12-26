@@ -42,7 +42,14 @@ ListViewType {
     }
 
     delegate: ServerListItem {
+        required property string name
+        required property string serverDescription
+        required property string serverId
         required property string countryFlagCode
+        required property bool isServerFromGatewayApi
+        required property bool isSubscriptionExpired
+        required property bool isSubscriptionExpiringSoon
+        required property int index
 
         readonly property bool subscriptionAlert: isServerFromGatewayApi && (isSubscriptionExpired || isSubscriptionExpiringSoon)
 
