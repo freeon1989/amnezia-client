@@ -275,6 +275,9 @@ void CoreController::initControllers()
 
     m_ruSubnetUpdater = new amnezia::ru_bypass::RuSubnetUpdater(this);
     setQmlContextProperty(QStringLiteral("RuSubnetUpdater"), m_ruSubnetUpdater);
+
+    m_serverLatencyController = new ServerLatencyController(m_serversController, m_connectionController, m_monitorController, this);
+    setQmlContextProperty("ServerLatencyController", m_serverLatencyController);
 }
 
 void CoreController::initAndroidController()

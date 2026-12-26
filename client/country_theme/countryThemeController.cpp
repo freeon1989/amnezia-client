@@ -153,6 +153,18 @@ namespace amnezia::country_theme
             m_lookup->request(true);
     }
 
+    void CountryThemeController::noteServerCountry(const QString &countryCode)
+    {
+        QString normalized = countryCode.trimmed().toLower();
+        const int separator = normalized.indexOf(QLatin1Char('-'));
+        if (separator > 0)
+            normalized = normalized.left(separator);
+        if (normalized == m_serverCountry)
+            return;
+        m_serverCountry = normalized;
+        recompute();
+    }
+
     void CountryThemeController::setVpnConnected(bool connected)
     {
         if (m_vpnConnected == connected)
@@ -221,6 +233,8 @@ namespace amnezia::country_theme
             countryCode = m_pinned;
         else if (m_vpnConnected && catalog.knowsCountry(m_exitCountry))
             countryCode = m_exitCountry;
+        else if (catalog.knowsCountry(m_serverCountry))
+            countryCode = m_serverCountry;
         else
             countryCode = catalog.detect(m_serverText);
 

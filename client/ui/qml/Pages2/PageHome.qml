@@ -75,8 +75,34 @@ PageType {
         }
     }
 
+    property string premiumCountryRefreshId: ""
+
+    function refreshPremiumCountryIfNeeded() {
+        if (!ServersUiController.isDefaultServerFromApi) {
+            return
+        }
+        if (ServersUiController.defaultServerCountryCode !== "") {
+            ServerLatencyController.refresh()
+            return
+        }
+        if (root.premiumCountryRefreshId === ServersUiController.defaultServerId) {
+            return
+        }
+        if (ConnectionController.isConnected || ConnectionController.isConnectionInProgress) {
+            return
+        }
+        root.premiumCountryRefreshId = ServersUiController.defaultServerId
+        PageController.showBusyIndicator(true)
+        SubscriptionUiController.updateServiceFromGateway(ServersUiController.defaultServerId, "", "", true)
+        PageController.showBusyIndicator(false)
+        root.updateApiProtocolState()
+        ServerLatencyController.refresh()
+    }
+
     Component.onCompleted: {
         root.updateApiProtocolState()
+        root.refreshPremiumCountryIfNeeded()
+        ServerLatencyController.refresh()
     }
 
     Connections {
@@ -84,6 +110,8 @@ PageType {
 
         function onDefaultServerIdChanged() {
             root.updateApiProtocolState()
+            root.refreshPremiumCountryIfNeeded()
+            ServerLatencyController.refresh()
         }
     }
 

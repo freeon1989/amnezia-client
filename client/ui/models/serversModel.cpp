@@ -81,6 +81,11 @@ QVariant ServersModel::data(const QModelIndex &index, int role) const
         return row.isSubscriptionExpired;
     case IsSubscriptionExpiringSoonRole:
         return row.isSubscriptionExpiringSoon;
+    case CountryFlagCodeRole:
+        if (!row.isApiV2) {
+            return QString();
+        }
+        return apiUtils::getCountryFlagCode(row.apiServerCountryCodeL10n, row.apiServerCountryCode);
     }
 
     return QVariant();
@@ -141,6 +146,7 @@ QHash<int, QByteArray> ServersModel::roleNames() const
     roles[IsServerFromGatewayApiRole] = "isServerFromGatewayApi";
     roles[IsSubscriptionExpiredRole] = "isSubscriptionExpired";
     roles[IsSubscriptionExpiringSoonRole] = "isSubscriptionExpiringSoon";
+    roles[CountryFlagCodeRole] = "countryFlagCode";
 
     return roles;
 }

@@ -35,6 +35,7 @@
 #include "ui/controllers/networkReachabilityController.h"
 
 #include "core/controllers/serversController.h"
+#include "core/controllers/serverLatencyController.h"
 #include "core/controllers/selfhosted/usersController.h"
 #include "core/controllers/appSplitTunnelingController.h"
 #include "core/controllers/ipSplitTunnelingController.h"
@@ -227,6 +228,7 @@ private:
     SettingsController* m_settingsController;
     LocalProxyController* m_localProxyController;
     amnezia::monitor::MonitorController* m_monitorController = nullptr;
+    ServerLatencyController* m_serverLatencyController = nullptr;
     amnezia::app_monitor::AppMonitorController* m_appMonitorController = nullptr;
 
     ContainersModel* m_containersModel;
