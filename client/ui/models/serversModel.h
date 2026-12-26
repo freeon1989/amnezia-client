@@ -30,6 +30,7 @@ public:
         IsServerFromGatewayApiRole,
         IsSubscriptionExpiredRole,
         IsSubscriptionExpiringSoonRole,
+        CountryFlagCodeRole,
     };
 
     ServersModel(QObject *parent = nullptr);

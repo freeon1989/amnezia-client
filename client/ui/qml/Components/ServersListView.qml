@@ -42,14 +42,24 @@ ListViewType {
     }
 
     delegate: ServerListItem {
+        required property string countryFlagCode
+
         readonly property bool subscriptionAlert: isServerFromGatewayApi && (isSubscriptionExpired || isSubscriptionExpiringSoon)
 
         width: root.width - root.leftMargin - root.rightMargin
 
         text: name
-        subtitle: subscriptionAlert
-                  ? (isSubscriptionExpired ? qsTr("Subscription expired. Please renew") : qsTr("Subscription expiring soon"))
-                  : serverDescription
+        flagCode: countryFlagCode
+        subtitle: {
+            const String pingLoad = ServerLatencyController.revision >= 0
+                    ? ServerLatencyController.summaryForServer(serverId) : ""
+            if (subscriptionAlert) {
+                const String alert = isSubscriptionExpired ? qsTr("Subscription expired. Please renew")
+                                                           : qsTr("Subscription expiring soon")
+                return pingLoad === "" ? alert : alert + " · " + pingLoad
+            }
+            return pingLoad === "" ? serverDescription : serverDescription + " · " + pingLoad
+        }
         subtitleColor: subscriptionAlert
                        ? (isSubscriptionExpired ? AmneziaStyle.color.statusDestructive : AmneziaStyle.color.statusWarning)
                        : AmneziaStyle.color.textTertiary

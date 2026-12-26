@@ -225,6 +225,8 @@ PageType {
                 countryFlagCode: rowItem.countryImageCode
                 highlighted: rowItem.isCurrent
                 favorite: rowItem.isFavorite
+                subtitle: ServerLatencyController.revision >= 0
+                          ? ServerLatencyController.pingTextForCountry(rowItem.countryCode) : ""
 
                 onClicked: root.activateCountry(rowItem.countryCode, rowItem.sourceCountryName)
                 onFavoriteToggled: ApiCountryListModel.toggleFavorite(rowItem.countryCode)

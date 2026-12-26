@@ -72,6 +72,7 @@ namespace amnezia::country_theme
 
     public slots:
         void noteServer(const QString &name, const QString &description);
+        void noteServerCountry(const QString &countryCode);
         void setVpnConnected(bool connected);
         void pinCountry(const QString &code);
         void clearPin();
@@ -94,6 +95,7 @@ namespace amnezia::country_theme
         QString m_mode = QStringLiteral("full");
         QString m_pinned;
         QString m_serverText;
+        QString m_serverCountry;
         bool m_vpnConnected = false;
         bool m_russian = false;
         QString m_exitCountry;
