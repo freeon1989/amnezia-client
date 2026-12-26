@@ -26,6 +26,8 @@ set(HEADERS ${HEADERS}
     ${CLIENT_ROOT_DIR}/core/controllers/serverLatencyController.h
     ${CLIENT_ROOT_DIR}/core/utils/serverEndpoint.h
     ${CLIENT_ROOT_DIR}/core/utils/tcpLatencyProbe.h
+    ${CLIENT_ROOT_DIR}/core/utils/icmpLatencyProbe.h
+    ${CLIENT_ROOT_DIR}/core/utils/endpointLatencyProbe.h
     ${CLIENT_ROOT_DIR}/core/controllers/selfhosted/usersController.h
     ${CLIENT_ROOT_DIR}/core/controllers/selfhosted/installController.h
     ${CLIENT_ROOT_DIR}/core/controllers/selfhosted/exportController.h
@@ -120,6 +122,8 @@ set(SOURCES ${SOURCES}
     ${CLIENT_ROOT_DIR}/core/controllers/serverLatencyController.cpp
     ${CLIENT_ROOT_DIR}/core/utils/serverEndpoint.cpp
     ${CLIENT_ROOT_DIR}/core/utils/tcpLatencyProbe.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/icmpLatencyProbe.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/endpointLatencyProbe.cpp
     ${CLIENT_ROOT_DIR}/core/controllers/selfhosted/usersController.cpp
     ${CLIENT_ROOT_DIR}/core/controllers/selfhosted/installController.cpp
     ${CLIENT_ROOT_DIR}/core/controllers/selfhosted/exportController.cpp
