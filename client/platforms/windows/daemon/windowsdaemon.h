@@ -33,6 +33,7 @@ class WindowsDaemon final : public Daemon {
 
  private:
   void monitorBackendFailure();
+  bool ensureSplitTunnelManager();
 
  private:
   enum State {

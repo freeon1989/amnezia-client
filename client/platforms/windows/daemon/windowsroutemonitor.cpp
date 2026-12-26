@@ -5,6 +5,9 @@
 #include "windowsroutemonitor.h"
 
 #include <QScopeGuard>
+#include <QVector>
+
+#include <cstdlib>
 
 #include "leakdetector.h"
 #include "logger.h"
@@ -269,6 +272,11 @@ QHostAddress WindowsRouteMonitor::prefixToAddress(
 }
 
 bool WindowsRouteMonitor::isRouteExcluded(const IP_ADDRESS_PREFIX* dest) const {
+  const QHostAddress destination = prefixToAddress(dest);
+  const IPAddress exact(destination, dest->PrefixLength);
+  if (m_exclusionRoutes.contains(exact))
+    return true;
+
   auto i = m_exclusionRoutes.constBegin();
   while (i != m_exclusionRoutes.constEnd()) {
     const MIB_IPFORWARD_ROW2* row = i.value();
@@ -532,8 +540,32 @@ void WindowsRouteMonitor::routeChanged() {
 
   updateInterfaceMetrics(AF_UNSPEC);
   updateCapturedRoutes(AF_UNSPEC, table);
-  for (MIB_IPFORWARD_ROW2* data : m_exclusionRoutes) {
-    updateExclusionRoute(data, table);
+
+  QVector<MIB_IPFORWARD_ROW2> candidates;
+  candidates.reserve(table->NumEntries);
+  for (ULONG i = 0; i < table->NumEntries; i++) {
+    const MIB_IPFORWARD_ROW2& row = table->Table[i];
+    if (row.InterfaceLuid.Value == m_luid)
+      continue;
+    if ((row.Protocol == MIB_IPPROTO_NETMGMT) && (row.Metric == EXCLUSION_ROUTE_METRIC))
+      continue;
+    candidates.append(row);
+  }
+
+  MIB_IPFORWARD_TABLE2* candidateTable = nullptr;
+  const size_t candidateBytes = FIELD_OFFSET(MIB_IPFORWARD_TABLE2, Table) +
+                                sizeof(MIB_IPFORWARD_ROW2) * static_cast<size_t>(candidates.size());
+  candidateTable = static_cast<MIB_IPFORWARD_TABLE2*>(malloc(candidateBytes));
+  if (candidateTable) {
+    candidateTable->NumEntries = static_cast<ULONG>(candidates.size());
+    for (int i = 0; i < candidates.size(); ++i)
+      candidateTable->Table[i] = candidates.at(i);
+    for (MIB_IPFORWARD_ROW2* data : m_exclusionRoutes)
+      updateExclusionRoute(data, candidateTable);
+    free(candidateTable);
+  } else {
+    for (MIB_IPFORWARD_ROW2* data : m_exclusionRoutes)
+      updateExclusionRoute(data, table);
   }
 
   FreeMibTable(table);

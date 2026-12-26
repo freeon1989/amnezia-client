@@ -33,12 +33,14 @@
 
 #define IPV6_ADDRESS_SIZE 16
 
-// ID for the Firewall Sublayer
-DEFINE_GUID(ST_FW_WINFW_BASELINE_SUBLAYER_KEY, 0xc78056ff, 0x2bc1, 0x4211, 0xaa,
+DEFINE_GUID(ST_FW_WINFW_BASELINE_SUBLAYER_KEY, 0x6f0a2c18, 0x9b47, 0x4e5d, 0xa8,
+            0x13, 0x7c, 0x2e, 0x91, 0xd0, 0x4b, 0x6a);
+DEFINE_GUID(ST_FW_WINFW_DNS_SUBLAYER_KEY, 0x6f0a2c19, 0x9b47, 0x4e5d, 0xa8,
+            0x13, 0x7c, 0x2e, 0x91, 0xd0, 0x4b, 0x6a);
+DEFINE_GUID(ST_FW_MULLVAD_BASELINE_SUBLAYER_KEY, 0xc78056ff, 0x2bc1, 0x4211, 0xaa,
             0xdd, 0x7f, 0x35, 0x8d, 0xef, 0x20, 0x2d);
-DEFINE_GUID(ST_FW_WINFW_DNS_SUBLAYER_KEY, 0x60090787, 0xcca1, 0x4937, 0xaa,
+DEFINE_GUID(ST_FW_MULLVAD_DNS_SUBLAYER_KEY, 0x60090787, 0xcca1, 0x4937, 0xaa,
             0xce, 0x51, 0x25, 0x6e, 0xf4, 0x81, 0xf3);
-// ID for the Mullvad Split-Tunnel Sublayer Provider
 DEFINE_GUID(ST_FW_PROVIDER_KEY, 0xe2c114ee, 0xf32a, 0x4264, 0xa6, 0xcb, 0x3f,
             0xa7, 0x99, 0x63, 0x56, 0xd9);
 
@@ -166,11 +168,32 @@ bool WindowsFirewall::initSublayer() {
   auto cleanup = qScopeGuard([&] { FwpmEngineClose0(wfp); });
 
   return ensureSublayer(wfp, ST_FW_WINFW_BASELINE_SUBLAYER_KEY,
-                        L"Amnezia-SplitTunnel-Sublayer",
+                        L"FreeonVPN-KillSwitch-Sublayer",
                         L"Filters that enforce a good baseline") &&
          ensureSublayer(wfp, ST_FW_WINFW_DNS_SUBLAYER_KEY,
-                        L"Amnezia-SplitTunnel-DNS-Sublayer",
+                        L"FreeonVPN-KillSwitch-DNS-Sublayer",
                         L"DNS filters for split tunneling");
+}
+
+bool WindowsFirewall::ensureSplitTunnelDriverSublayers() {
+  DWORD result = ERROR_SUCCESS;
+  HANDLE wfp = INVALID_HANDLE_VALUE;
+  FWPM_SESSION0 session;
+  memset(&session, 0, sizeof(session));
+
+  result = FwpmEngineOpen0(NULL, RPC_C_AUTHN_WINNT, NULL, &session, &wfp);
+  if (result != ERROR_SUCCESS) {
+    logger.error() << "FwpmEngineOpen0 failed. Return value:.\n" << result;
+    return false;
+  }
+  auto cleanup = qScopeGuard([&] { FwpmEngineClose0(wfp); });
+
+  return ensureSublayer(wfp, ST_FW_MULLVAD_BASELINE_SUBLAYER_KEY,
+                        L"FreeonVPN-SplitTunnel-Driver-Sublayer",
+                        L"Sublayer required by the split-tunnel driver") &&
+         ensureSublayer(wfp, ST_FW_MULLVAD_DNS_SUBLAYER_KEY,
+                        L"FreeonVPN-SplitTunnel-Driver-DNS-Sublayer",
+                        L"DNS sublayer required by the split-tunnel driver");
 }
 
 bool WindowsFirewall::enableInterface(int vpnAdapterIndex) {
@@ -348,7 +371,10 @@ bool WindowsFirewall::enablePeerTraffic(const InterfaceConfig& config) {
   }
 
   if (!config.m_ruBlockCidrs.isEmpty()) {
+    logger.info() << "Blocking" << config.m_ruBlockCidrs.size()
+                  << "Russian traffic ranges";
     QList<IPAddress> blocked;
+    blocked.reserve(config.m_ruBlockCidrs.size());
     for (const QString& range : config.m_ruBlockCidrs)
       blocked.append(IPAddress(range));
     if (!blockTrafficTo(blocked, static_cast<uint8_t>(HIGH_WEIGHT + 1),
@@ -358,9 +384,9 @@ bool WindowsFirewall::enablePeerTraffic(const InterfaceConfig& config) {
   }
 
   if (!config.m_excludedAddresses.empty()) {
+    logger.info() << "Allowing" << config.m_excludedAddresses.size()
+                  << "excluded routes through the kill switch";
     for (const QString& i : config.m_excludedAddresses) {
-      logger.debug() << "excludedAddresses range: " << i;
-
       if (!allowTrafficTo(i, HIGH_WEIGHT,
                           "Allow Ecxlude route", config.m_serverPublicKey)) {
         return false;
@@ -922,7 +948,7 @@ bool WindowsFirewall::blockTrafficTo(const QList<IPAddress>& rangeList,
                                      const QString& peer) {
   for (auto range : rangeList) {
     if (!blockTrafficTo(range, weight, title, peer)) {
-      logger.info() << "Setting Range of" << range.toString() << "failed";
+      logger.error() << "Setting Range of" << range.toString() << "failed";
       return false;
     }
   }
@@ -1040,7 +1066,7 @@ bool WindowsFirewall::enableFilter(FWPM_FILTER0* filter, const QString& title,
                    << description;
     return false;
   }
-  logger.info() << "Filter added: " << title << ":" << description;
+  logger.debug() << "Filter added: " << title << ":" << description;
   if (peer.isEmpty()) {
     m_activeRules.append(filterID);
   } else {

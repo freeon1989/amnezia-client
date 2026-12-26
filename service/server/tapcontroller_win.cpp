@@ -97,10 +97,6 @@ QStringList TapController::getTapList()
         else tapList.append(s);
     }
 
-    if (! tapList.isEmpty()) {
-        enableTapAdapter(tapList.first());
-    }
-
     return tapList;
 }
 
@@ -132,6 +128,13 @@ bool TapController::checkAndSetup()
     }
 
     if (isAnyAvailableTap) {
+        if (tapList.size() == 1) {
+            qDebug() << "TapController: Installing a spare TAP adapter for side-by-side VPN use";
+            QProcess tapInstallProc;
+            tapInstallProc.start(getTapInstallPath(), QStringList() << "install" << getTapDriverDir() + "\\OemVista.inf" << "tap0901");
+            if (tapInstallProc.waitForStarted())
+                tapInstallProc.waitForFinished();
+        }
         qDebug() << "TapController: Check success, found usable TAP adapter";
         return true;
     }
@@ -198,8 +201,8 @@ bool TapController::checkDriver(const QString& tapInstanceId)
         if (output.contains("No matching devices ")) TAP_NO_MATCHING_DEVICES_ERROR ;
 
         if (output.contains("is running")) {
-            qDebug() << "TapController: Device" << tapInstanceId << "is active and ready";
-            //return true;
+            qDebug() << "TapController: Device" << tapInstanceId << "is already running";
+            return true;
         }
         else if (output.contains("is disabled")) isDisabled = true;
         else {
@@ -327,12 +330,10 @@ bool TapController::setupDriver()
 
     QStringList tapList = getTapList();
     for (QString tap : tapList) {
-        if (! checkDriver(tap)) removeDriver(tap);
-    }
-    tapList = getTapList();
-    if (! tapList.isEmpty()) {
-        qDebug() << "TapController: setupDriver :::: Found drivers count" << tapList.size();
-        return true;
+        if (checkDriver(tap)) {
+            qDebug() << "TapController: setupDriver :::: Found usable TAP" << tap;
+            return true;
+        }
     }
 
     /// else try to install driver
@@ -349,19 +350,12 @@ bool TapController::setupDriver()
     qDebug() << "TapController: setupDriver args" << tapInstallProc.arguments().join(" ");
     qDebug() << "TapController: setupDriver output" << tapInstallProc.readAll();
 
-    /// check again
     tapList = getTapList();
     for (QString tap : tapList) {
-        if (! checkDriver(tap)) removeDriver(tap);
+        if (checkDriver(tap))
+            return true;
     }
-    tapList = getTapList();
-    if (!tapList.isEmpty()) {
-        return true;
-    }
-    else {
-        return false;
-    }
-
+    return !tapList.isEmpty();
 }
 
 bool TapController::setupDriverCertificate()

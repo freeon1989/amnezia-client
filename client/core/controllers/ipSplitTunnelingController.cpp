@@ -143,7 +143,8 @@ void IpSplitTunnelingController::fillSites()
 {
     QVariantMap sitesMap = m_appSettingsRepository->vpnSites(m_currentRouteMode);
     m_sites.clear();
-    for (auto it = sitesMap.begin(); it != sitesMap.end(); ++it) {
+    m_sites.reserve(sitesMap.size());
+    for (auto it = sitesMap.cbegin(); it != sitesMap.cend(); ++it) {
         m_sites.append(qMakePair(it.key(), SecureAppSettingsRepository::siteIpList(it.value())));
     }
 }

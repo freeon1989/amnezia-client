@@ -63,7 +63,11 @@ PageType {
         anchors.right: parent.right
         anchors.bottom: addSitePanel.top
 
-        model: SortFilterProxyModel {
+        cacheBuffer: 240
+
+        model: addSitePanel.textField.text.length === 0 ? IpSplitTunnelingModel : proxyIpSplitTunnelingModel
+
+        SortFilterProxyModel {
             id: proxyIpSplitTunnelingModel
             sourceModel: IpSplitTunnelingModel
             filters: [
@@ -88,12 +92,6 @@ PageType {
             z: 2
 
             spacing: 0
-
-            onHeightChanged: {
-                if (!listView.moving) {
-                    Qt.callLater(listView.positionViewAtBeginning)
-                }
-            }
 
             NavigationBarType {
                 id: navigationBar
@@ -191,7 +189,9 @@ PageType {
                     var noButtonText = qsTr("Cancel")
 
                     var yesButtonFunction = function() {
-                        IpSplitTunnelingController.removeSite(proxyIpSplitTunnelingModel.mapToSource(index))
+                        IpSplitTunnelingController.removeSite(addSitePanel.textField.text.length === 0
+                                                              ? index
+                                                              : proxyIpSplitTunnelingModel.mapToSource(index))
                     }
                     var noButtonFunction = function() {}
 

@@ -37,7 +37,6 @@ WindowsDaemon::WindowsDaemon() : Daemon(nullptr) {
 
   m_wgutils = WireguardUtilsWindows::create(m_firewallManager, this);
   m_dnsutils = new DnsUtilsWindows(this);
-  m_splitTunnelManager = WindowsSplitTunnel::create(m_firewallManager);
 
   connect(m_wgutils.get(), &WireguardUtilsWindows::backendFailure, this,
           &WindowsDaemon::monitorBackendFailure);
@@ -61,51 +60,61 @@ void WindowsDaemon::prepareActivation(const InterfaceConfig& config, int inetAda
   }
 }
 
-void WindowsDaemon::activateSplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex) {
-    if (m_splitTunnelManager == nullptr) {
-        if (config.m_vpnDisabledApps.length() > 0) {
-            logger.error() << "Split tunnel manager is not initialized";
-            emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
-        }
-        return;
-    }
+bool WindowsDaemon::ensureSplitTunnelManager() {
+  if (m_splitTunnelManager)
+    return true;
+  m_splitTunnelManager = WindowsSplitTunnel::create(m_firewallManager);
+  return m_splitTunnelManager != nullptr;
+}
 
-  if (config.m_vpnDisabledApps.length() > 0) {
-      if (!m_splitTunnelManager->start(m_inetAdapterIndex, vpnAdapterIndex)) {
-          logger.error() << "Failed to start split tunnel";
-          emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
-          return;
-      }
-      if (!m_splitTunnelManager->excludeApps(config.m_vpnDisabledApps)) {
-          logger.error() << "Failed to apply split tunnel app exclusions";
-          emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_EXCLUDE_FAILURE);
-          return;
-      }
-      if (!m_splitTunnelManager->isRunning()) {
-          logger.error() << "Split tunnel did not reach running state";
-          emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
-      }
-  } else {
+void WindowsDaemon::activateSplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex) {
+  if (config.m_vpnDisabledApps.length() == 0) {
+    if (m_splitTunnelManager)
       m_splitTunnelManager->stop();
+    return;
+  }
+  if (!ensureSplitTunnelManager()) {
+    logger.error() << "Split tunnel manager is not initialized";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
+    return;
+  }
+
+  if (!m_splitTunnelManager->start(m_inetAdapterIndex, vpnAdapterIndex)) {
+    logger.error() << "Failed to start split tunnel";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
+    return;
+  }
+  if (!m_splitTunnelManager->excludeApps(config.m_vpnDisabledApps)) {
+    logger.error() << "Failed to apply split tunnel app exclusions";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_EXCLUDE_FAILURE);
+    return;
+  }
+  if (!m_splitTunnelManager->isRunning()) {
+    logger.error() << "Split tunnel did not reach running state";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
   }
 }
 
 bool WindowsDaemon::run(Op op, const InterfaceConfig& config) {
-  if (!m_splitTunnelManager) {
-    if (config.m_vpnDisabledApps.length() > 0) {
-      // The Client has sent us a list of disabled apps, but we failed
-      // to init the the split tunnel driver.
-      // So let the client know this was not possible
-      logger.error() << "Split tunnel manager is not initialized";
-      emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
-      return false;
-    }
+  if (op == Down) {
+    if (m_splitTunnelManager)
+      m_splitTunnelManager->stop();
     return true;
   }
 
-  if (op == Down) {
-    m_splitTunnelManager->stop();
+  if (config.m_vpnDisabledApps.length() == 0) {
+    if (m_splitTunnelManager)
+      m_splitTunnelManager->stop();
     return true;
+  }
+
+  if (!ensureSplitTunnelManager()) {
+    // The Client has sent us a list of disabled apps, but we failed
+    // to init the the split tunnel driver.
+    // So let the client know this was not possible
+    logger.error() << "Split tunnel manager is not initialized";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
+    return false;
   }
   if (config.m_vpnDisabledApps.length() > 0) {
     if (!m_splitTunnelManager->start(m_inetAdapterIndex)) {
