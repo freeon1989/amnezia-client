@@ -300,4 +300,9 @@ namespace amnezia::ru_bypass
         return result;
     }
 
+    bool ruBypassNeedsConnectedRouteRewrite(bool tunnelOwnsExclusionRoutes)
+    {
+        return !tunnelOwnsExclusionRoutes;
+    }
+
 }

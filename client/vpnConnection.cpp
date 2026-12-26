@@ -154,29 +154,44 @@ void VpnConnection::onConnectionStateChanged(Vpn::ConnectionState state)
                     const bool ruTrafficActive = false;
 #endif
                     if (ruTrafficActive && !m_vpnProtocol.isNull()) {
-                        const int effectiveRouteMode = m_vpnConfiguration.value(configKey::splitTunnelType).toInt();
-                        QStringList effectiveSites;
-                        const QJsonArray effectiveSiteValues = m_vpnConfiguration.value(configKey::splitTunnelSites).toArray();
-                        for (const QJsonValue &site : effectiveSiteValues) {
-                            if (site.isString())
-                                effectiveSites.append(site.toString());
-                        }
+                        const bool tunnelOwnsExclusionRoutes =
+                                ContainerUtils::isAwgContainer(container) || container == DockerContainer::WireGuard;
+                        if (amnezia::ru_bypass::ruBypassNeedsConnectedRouteRewrite(tunnelOwnsExclusionRoutes)) {
+                            const int effectiveRouteMode = m_vpnConfiguration.value(configKey::splitTunnelType).toInt();
+                            QStringList effectiveSites;
+                            const QJsonArray effectiveSiteValues = m_vpnConfiguration.value(configKey::splitTunnelSites).toArray();
+                            for (const QJsonValue &site : effectiveSiteValues) {
+                                if (site.isString())
+                                    effectiveSites.append(site.toString());
+                            }
 
-                        if (effectiveRouteMode == static_cast<int>(amnezia::RouteMode::VpnOnlyForwardSites)) {
-                            iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0"));
-                            QTimer::singleShot(1000, this, [this, effectiveSites]() {
-                                if (m_vpnProtocol.isNull())
-                                    return;
-                                IpcClient::withInterface([this, effectiveSites](QSharedPointer<IpcInterfaceReplica> routeIface) {
-                                    routeIface->routeAddList(m_vpnProtocol->vpnGateway(), effectiveSites);
+                            constexpr int routeCallTimeoutMs = 120000;
+                            if (effectiveRouteMode == static_cast<int>(amnezia::RouteMode::VpnOnlyForwardSites)) {
+                                iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0"));
+                                QTimer::singleShot(1000, this, [this, effectiveSites]() {
+                                    if (m_vpnProtocol.isNull())
+                                        return;
+                                    IpcClient::withInterface([this, effectiveSites](QSharedPointer<IpcInterfaceReplica> routeIface) {
+                                        auto added = routeIface->routeAddList(m_vpnProtocol->vpnGateway(), effectiveSites);
+                                        if (!added.waitForFinished(120000))
+                                            qWarning() << "VpnConnection::onConnectionStateChanged: RU bypass site routes timed out";
+                                    });
                                 });
-                            });
-                        } else if (effectiveRouteMode == static_cast<int>(amnezia::RouteMode::VpnAllExceptSites)) {
-                            iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0"));
-                            iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0/1"));
-                            iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("128.0.0.0/1"));
-                            iface->routeAddList(m_vpnProtocol->routeGateway(), QStringList() << remoteAddress());
-                            iface->routeAddList(m_vpnProtocol->routeGateway(), effectiveSites);
+                            } else if (effectiveRouteMode == static_cast<int>(amnezia::RouteMode::VpnAllExceptSites)) {
+                                auto deleted = iface->routeDeleteList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0"));
+                                deleted.waitForFinished(routeCallTimeoutMs);
+                                auto halfRoute = iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("0.0.0.0/1"));
+                                halfRoute.waitForFinished(routeCallTimeoutMs);
+                                auto otherHalfRoute = iface->routeAddList(m_vpnProtocol->vpnGateway(), QStringList() << QStringLiteral("128.0.0.0/1"));
+                                otherHalfRoute.waitForFinished(routeCallTimeoutMs);
+                                auto endpointRoute = iface->routeAddList(m_vpnProtocol->routeGateway(), QStringList() << remoteAddress());
+                                endpointRoute.waitForFinished(routeCallTimeoutMs);
+                                auto excludedRoutes = iface->routeAddList(m_vpnProtocol->routeGateway(), effectiveSites);
+                                if (!excludedRoutes.waitForFinished(routeCallTimeoutMs)
+                                    || excludedRoutes.returnValue() != effectiveSites.size()) {
+                                    qWarning() << "VpnConnection::onConnectionStateChanged: RU bypass exclusion routes were not fully installed";
+                                }
+                            }
                         }
 
 #if !defined(Q_OS_WIN)
