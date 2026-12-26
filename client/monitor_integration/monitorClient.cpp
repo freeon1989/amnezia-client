@@ -1,14 +1,13 @@
 #include "monitorClient.h"
 
 #include <QDateTime>
-#include <QDesktopServices>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QLocale>
-#include <QNetworkReply>
-#include <QNetworkRequest>
-#include <QUrlQuery>
+#include <QMetaObject>
+#include <QtConcurrent/QtConcurrentRun>
 
+#include "core/controllers/serversController.h"
+#include "core/models/serverDescription.h"
+#include "monitorAppStore.h"
 #include "secureQSettings.h"
 
 namespace amnezia::monitor
@@ -17,40 +16,9 @@ namespace amnezia::monitor
     namespace
     {
 
-        constexpr QLatin1String kEnabledKey("Conf/monitorEnabled");
-        constexpr QLatin1String kBaseUrlKey("Conf/monitorBaseUrl");
-        constexpr QLatin1String kTokenKey("Conf/monitorAuthToken");
-        constexpr QLatin1String kForegroundKey("Conf/monitorForegroundPollSec");
-        constexpr QLatin1String kBackgroundKey("Conf/monitorBackgroundPollSec");
-        constexpr QLatin1String kThemeSyncKey("Conf/monitorThemeSync");
-        constexpr QLatin1String kPinnedKey("Conf/countryThemePinnedCode");
         constexpr QLatin1String kLanguageKey("Conf/appLanguage");
-        constexpr char kDefaultBaseUrl[] = "http://127.0.0.1:8765";
-
-        int clampPoll(int seconds)
-        {
-            if (seconds < 2)
-                return 2;
-            if (seconds > 3600)
-                return 3600;
-            return seconds;
-        }
-
-        QString cleanToken(QString token)
-        {
-            token = token.trimmed();
-            token.remove(QLatin1Char('\n'));
-            token.remove(QLatin1Char('\r'));
-            return token.left(512);
-        }
-
-        QByteArray limitedBody(QNetworkReply *reply)
-        {
-            const QByteArray body = reply->readAll();
-            if (body.size() > 4 * 1024 * 1024)
-                return {};
-            return body;
-        }
+        constexpr int kForegroundPollSec = 20;
+        constexpr int kBackgroundPollSec = 60;
 
     }
 
@@ -170,148 +138,18 @@ namespace amnezia::monitor
         emit countChanged();
     }
 
-    MonitorController::MonitorController(SecureQSettings *settings, QObject *parent)
-        : QObject(parent), m_settings(settings), m_timer(this), m_network(this), m_devices(this)
+    MonitorController::MonitorController(SecureQSettings *settings, ServersController *serversController, QObject *parent)
+        : QObject(parent), m_settings(settings), m_serversController(serversController), m_timer(this), m_devices(this)
     {
-        m_enabled = m_settings->value(kEnabledKey, true).toBool();
-        m_baseUrl = m_settings->value(kBaseUrlKey, QString::fromLatin1(kDefaultBaseUrl)).toString();
-        if (m_baseUrl.trimmed().isEmpty())
-            m_baseUrl = QString::fromLatin1(kDefaultBaseUrl);
-        m_authToken = m_settings->value(kTokenKey).toString();
-        m_foregroundSec = clampPoll(m_settings->value(kForegroundKey, 10).toInt());
-        m_backgroundSec = clampPoll(m_settings->value(kBackgroundKey, 30).toInt());
-        m_themeSync = m_settings->value(kThemeSyncKey, false).toBool();
-
         m_timer.setTimerType(Qt::CoarseTimer);
         connect(&m_timer, &QTimer::timeout, this, &MonitorController::refresh);
         applyTimer();
-        if (m_enabled)
-            QTimer::singleShot(0, this, &MonitorController::refresh);
-    }
-
-    MonitorController::~MonitorController()
-    {
-        ++m_generation;
-        const auto replies = m_network.findChildren<QNetworkReply *>();
-        for (QNetworkReply *reply : replies) {
-            reply->disconnect();
-            reply->abort();
-            reply->deleteLater();
-        }
-        m_replies.clear();
+        QTimer::singleShot(0, this, &MonitorController::refresh);
     }
 
     bool MonitorController::enabled() const
     {
-        return m_enabled;
-    }
-
-    void MonitorController::setEnabled(bool enabled)
-    {
-        if (enabled == m_enabled)
-            return;
-        m_enabled = enabled;
-        m_settings->setValue(kEnabledKey, enabled);
-        emit enabledChanged();
-        if (!enabled) {
-            ++m_generation;
-            abortGets();
-            setRefreshing(false);
-            m_timer.stop();
-            return;
-        }
-        applyTimer();
-        refresh();
-    }
-
-    QString MonitorController::baseUrl() const
-    {
-        return m_baseUrl;
-    }
-
-    void MonitorController::setBaseUrl(const QString &baseUrl)
-    {
-        const QString trimmed = baseUrl.trimmed().left(512);
-        if (trimmed == m_baseUrl)
-            return;
-        m_baseUrl = trimmed;
-        m_settings->setValue(kBaseUrlKey, trimmed);
-        m_lastSyncedTheme.clear();
-        clearPresentation();
-        emit baseUrlChanged();
-        emit snapshotChanged();
-        if (m_enabled)
-            refresh();
-    }
-
-    QString MonitorController::authToken() const
-    {
-        return m_authToken;
-    }
-
-    void MonitorController::setAuthToken(const QString &authToken)
-    {
-        const QString cleaned = cleanToken(authToken);
-        if (cleaned == m_authToken)
-            return;
-        m_authToken = cleaned;
-        m_settings->setValue(kTokenKey, cleaned);
-        m_lastSyncedTheme.clear();
-        emit authTokenChanged();
-        if (m_themeSync)
-            syncPinnedTheme();
-    }
-
-    int MonitorController::foregroundPollSeconds() const
-    {
-        return m_foregroundSec;
-    }
-
-    void MonitorController::setForegroundPollSeconds(int seconds)
-    {
-        const int clamped = clampPoll(seconds);
-        if (clamped == m_foregroundSec)
-            return;
-        m_foregroundSec = clamped;
-        m_settings->setValue(kForegroundKey, clamped);
-        emit pollIntervalChanged();
-        applyTimer();
-    }
-
-    int MonitorController::backgroundPollSeconds() const
-    {
-        return m_backgroundSec;
-    }
-
-    void MonitorController::setBackgroundPollSeconds(int seconds)
-    {
-        const int clamped = clampPoll(seconds);
-        if (clamped == m_backgroundSec)
-            return;
-        m_backgroundSec = clamped;
-        m_settings->setValue(kBackgroundKey, clamped);
-        emit pollIntervalChanged();
-        applyTimer();
-    }
-
-    bool MonitorController::themeSyncEnabled() const
-    {
-        return m_themeSync;
-    }
-
-    void MonitorController::setThemeSyncEnabled(bool enabled)
-    {
-        if (enabled == m_themeSync)
-            return;
-        m_themeSync = enabled;
-        m_settings->setValue(kThemeSyncKey, enabled);
-        emit themeSyncEnabledChanged();
-        if (enabled)
-            syncPinnedTheme();
-        else if (!m_themeSyncNote.isEmpty()) {
-            m_themeSyncNote.clear();
-            emit themeSyncNoteChanged();
-        }
+        return true;
     }
 
     bool MonitorController::reachable() const
@@ -346,7 +184,7 @@ namespace amnezia::monitor
 
     bool MonitorController::blockAlert() const
     {
-        return m_blockAlert;
+        return false;
     }
 
     QVariantList MonitorController::servers() const
@@ -357,16 +195,6 @@ namespace amnezia::monitor
     QStringList MonitorController::serverNames() const
     {
         return m_serverNames;
-    }
-
-    QString MonitorController::themeCode() const
-    {
-        return m_themeCode;
-    }
-
-    QString MonitorController::themeSyncNote() const
-    {
-        return m_themeSyncNote;
     }
 
     bool MonitorController::hasDevices() const
@@ -389,7 +217,7 @@ namespace amnezia::monitor
         if (text == m_searchText)
             return;
         m_searchText = text;
-        m_devices.setSearchText(text.trimmed());
+        m_devices.setSearchText(text);
         emit filterChanged();
     }
 
@@ -423,42 +251,30 @@ namespace amnezia::monitor
 
     void MonitorController::refresh()
     {
-        if (!m_enabled)
+        if (m_refreshing)
             return;
         const int generation = ++m_generation;
-        abortGets();
-        m_peersTried = false;
-        m_detailsLeft = 0;
-        m_detailBodies.clear();
-        if (!endpointValid()) {
-            showInvalid();
-            return;
-        }
+        const QVector<MonitorCollectTarget> targets = collectTargets();
+        const QHash<QString, MonitorNetSample> previousNet = m_netSamples;
         setRefreshing(true);
-        get(generation, QStringLiteral("/api/health"), [this, generation](const HttpResult &result) {
-            if (generation != m_generation)
-                return;
-            if (!result.transportOk) {
-                showOffline();
-                return;
+
+        (void)QtConcurrent::run([this, generation, targets, previousNet]() {
+            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+            QVector<MonitorCollectResult> results = readMonitorAppStore(monitorAppDatabasePath(), nowMs);
+            if (results.isEmpty()) {
+                results.reserve(targets.size());
+                for (const MonitorCollectTarget &target : targets)
+                    results.append(collectServerMonitor(target, previousNet.value(target.serverId), nowMs));
             }
-            if (!parseHealth(result.body).ok) {
-                if (result.httpStatus == 404) {
-                    get(generation, QStringLiteral("/api/status"), [this, generation](const HttpResult &status) {
+
+            QMetaObject::invokeMethod(
+                    this,
+                    [this, generation, results]() {
                         if (generation != m_generation)
                             return;
-                        if (!status.transportOk || !parseHealth(status.body).ok) {
-                            showOffline();
-                            return;
-                        }
-                        loadServers(generation, status.body);
-                    });
-                    return;
-                }
-                showOffline();
-                return;
-            }
-            loadServers(generation, result.body);
+                        applyResults(results);
+                    },
+                    Qt::QueuedConnection);
         });
     }
 
@@ -468,75 +284,27 @@ namespace amnezia::monitor
             return;
         m_screenActive = active;
         applyTimer();
-        if (active && m_enabled)
+        if (active)
             refresh();
-    }
-
-    void MonitorController::openMonitor()
-    {
-        const QUrl url(m_baseUrl);
-        if (!url.isValid() || (url.scheme() != QLatin1String("http") && url.scheme() != QLatin1String("https"))
-            || url.host().isEmpty()) {
-            showInvalid();
-            return;
-        }
-        QDesktopServices::openUrl(url);
-    }
-
-    void MonitorController::setVpnConnected(bool connected)
-    {
-        if (connected == m_vpnConnected)
-            return;
-        m_vpnConnected = connected;
-        if (connected)
-            syncPinnedTheme();
-    }
-
-    void MonitorController::syncPinnedTheme()
-    {
-        if (!m_themeSync || !m_vpnConnected || !endpointValid())
-            return;
-        const QString code = m_settings->value(kPinnedKey).toString().trimmed().toLower();
-        if (code.size() != 2 || !code.at(0).isLetter() || !code.at(1).isLetter())
-            return;
-        if (code == m_lastSyncedTheme)
-            return;
-        postTheme(code);
     }
 
     void MonitorController::reformat()
     {
-        if (!m_hasLastInput)
+        if (!m_hasLastBundle)
             return;
-        publish(parseMonitorBundle(m_lastInput), m_serversFailed);
+        publish(m_lastBundle);
     }
 
     QString MonitorController::languageTag() const
     {
+        if (!m_settings)
+            return QLocale::system().name();
         return m_settings->value(kLanguageKey, QLocale::system().name()).toString();
-    }
-
-    QUrl MonitorController::makeUrl(const QString &path) const
-    {
-        const QUrl base(m_baseUrl);
-        if (!base.isValid() || (base.scheme() != QLatin1String("http") && base.scheme() != QLatin1String("https"))
-            || base.host().isEmpty())
-            return {};
-        return base.resolved(QUrl(path));
-    }
-
-    bool MonitorController::endpointValid() const
-    {
-        return makeUrl(QStringLiteral("/api/health")).isValid();
     }
 
     void MonitorController::applyTimer()
     {
-        if (!m_enabled) {
-            m_timer.stop();
-            return;
-        }
-        const int seconds = m_screenActive ? m_foregroundSec : m_backgroundSec;
+        const int seconds = m_screenActive ? kForegroundPollSec : kBackgroundPollSec;
         m_timer.setInterval(seconds * 1000);
         if (!m_timer.isActive())
             m_timer.start();
@@ -550,260 +318,113 @@ namespace amnezia::monitor
         emit refreshingChanged();
     }
 
-    void MonitorController::abortGets()
+    QVector<MonitorCollectTarget> MonitorController::collectTargets() const
     {
-        const QVector<QNetworkReply *> replies = m_replies;
-        for (QNetworkReply *reply : replies)
-            reply->abort();
-    }
+        QVector<MonitorCollectTarget> targets;
+        if (!m_serversController)
+            return targets;
 
-    void MonitorController::get(int generation, const QString &path, const std::function<void(const HttpResult &)> &done)
-    {
-        const QUrl url = makeUrl(path);
-        if (!url.isValid()) {
-            HttpResult result;
-            done(result);
-            return;
-        }
-        QNetworkRequest request(url);
-        request.setTransferTimeout(2500);
-        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-        request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
-        request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FreeonVPN"));
-        if (!m_authToken.isEmpty())
-            request.setRawHeader("X-Amnezia-Token", m_authToken.toUtf8());
-
-        QNetworkReply *reply = m_network.get(request);
-        m_replies.append(reply);
-        connect(reply, &QNetworkReply::finished, this, [this, reply, generation, done]() {
-            m_replies.removeOne(reply);
-            reply->deleteLater();
-            if (generation != m_generation)
-                return;
-            HttpResult result;
-            result.httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            result.transportOk = reply->error() == QNetworkReply::NoError || result.httpStatus > 0;
-            if (result.transportOk)
-                result.body = limitedBody(reply);
-            done(result);
-        });
-    }
-
-    void MonitorController::postTheme(const QString &countryCode)
-    {
-        const QUrl url = makeUrl(QStringLiteral("/api/appearance"));
-        if (!url.isValid())
-            return;
-        QNetworkRequest request(url);
-        request.setTransferTimeout(2500);
-        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-        request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-        request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FreeonVPN"));
-        if (!m_authToken.isEmpty())
-            request.setRawHeader("X-Amnezia-Token", m_authToken.toUtf8());
-
-        QJsonObject payload;
-        payload.insert(QStringLiteral("theme_override"), countryCode);
-        const QByteArray body = QJsonDocument(payload).toJson(QJsonDocument::Compact);
-        QNetworkReply *reply = m_network.post(request, body);
-        connect(reply, &QNetworkReply::finished, this, [this, reply, countryCode]() {
-            reply->deleteLater();
-            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            const bool ok = reply->error() == QNetworkReply::NoError && status >= 200 && status < 300;
-            if (ok) {
-                m_lastSyncedTheme = countryCode;
-                if (!m_themeSyncNote.isEmpty()) {
-                    m_themeSyncNote.clear();
-                    emit themeSyncNoteChanged();
-                }
-                return;
-            }
-            if (status == 403) {
-                const QString note = tr("Theme sync needs the AmneziaMonitor token");
-                if (note != m_themeSyncNote) {
-                    m_themeSyncNote = note;
-                    emit themeSyncNoteChanged();
-                }
-            }
-        });
-    }
-
-    void MonitorController::showOffline()
-    {
-        m_reachable = false;
-        m_statusText = tr("AmneziaMonitor is not running");
-        m_statusPillText.clear();
-        setRefreshing(false);
-        emit snapshotChanged();
-    }
-
-    void MonitorController::showInvalid()
-    {
-        m_reachable = false;
-        m_statusText = tr("Monitor address is invalid");
-        m_statusPillText.clear();
-        setRefreshing(false);
-        emit snapshotChanged();
-    }
-
-    void MonitorController::loadServers(int generation, const QByteArray &healthBody)
-    {
-        m_healthBody = healthBody;
-        get(generation, QStringLiteral("/api/servers"), [this, generation, healthBody](const HttpResult &result) {
-            if (generation != m_generation)
-                return;
-            m_serversFailed = !result.transportOk || result.httpStatus >= 400;
-            if (!m_serversFailed)
-                m_serversBody = result.body;
-            else if (parseHealth(healthBody).ok)
-                m_serversBody = healthBody;
-            else
-                m_serversBody.clear();
-            loadOverview(generation);
-        });
-    }
-
-    void MonitorController::loadOverview(int generation)
-    {
-        get(generation, QStringLiteral("/api/overview"), [this, generation](const HttpResult &result) {
-            if (generation != m_generation)
-                return;
-            m_overviewBody = result.transportOk && result.httpStatus < 400 ? result.body : QByteArray();
-            loadDetails(generation);
-        });
-    }
-
-    void MonitorController::loadDetails(int generation)
-    {
-        const MonitorBundle preview = parseMonitorBundle([&]() {
-            MonitorParseInput input;
-            input.transportOk = true;
-            input.health = m_healthBody;
-            input.servers = m_serversBody;
-            input.overview = m_overviewBody;
-            input.nowSec = QDateTime::currentSecsSinceEpoch();
-            return input;
-        }());
-
-        QStringList names;
-        for (const MonitorServer &server : preview.servers) {
-            if (!server.name.isEmpty())
-                names.append(server.name);
-            if (names.size() >= 32)
+        const auto descriptions = m_serversController->buildServerDescriptions(false);
+        const int count = m_serversController->getServersCount();
+        for (int i = 0; i < count; ++i) {
+            const QString serverId = m_serversController->getServerId(i);
+            MonitorCollectTarget target;
+            target.serverId = serverId;
+            target.credentials = m_serversController->getServerCredentials(serverId);
+            target.containers = m_serversController->getServerContainersMap(serverId);
+            target.defaultContainer = m_serversController->getDefaultContainer(serverId);
+            target.defaultContainerConfig = m_serversController->getContainerConfig(serverId, target.defaultContainer);
+            for (const ServerDescription &description : descriptions) {
+                if (description.serverId != serverId)
+                    continue;
+                target.serverName = description.serverName;
+                target.hostName = description.hostName;
                 break;
-        }
-        if (names.isEmpty()) {
-            if (preview.devices.isEmpty())
-                loadPeers(generation, QStringLiteral("/api/peers"));
-            else
-                assemble(generation, {});
-            return;
-        }
-
-        m_detailBodies.clear();
-        m_detailsLeft = names.size();
-        for (const QString &name : names) {
-            QUrl url = makeUrl(QStringLiteral("/api/server"));
-            QUrlQuery query(url);
-            query.addQueryItem(QStringLiteral("name"), name);
-            url.setQuery(query);
-            QNetworkRequest request(url);
-            request.setTransferTimeout(2500);
-            request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-            request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
-            request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FreeonVPN"));
-            if (!m_authToken.isEmpty())
-                request.setRawHeader("X-Amnezia-Token", m_authToken.toUtf8());
-            QNetworkReply *reply = m_network.get(request);
-            m_replies.append(reply);
-            connect(reply, &QNetworkReply::finished, this, [this, reply, generation]() {
-                m_replies.removeOne(reply);
-                reply->deleteLater();
-                if (generation != m_generation)
-                    return;
-                const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-                const bool transportOk = reply->error() == QNetworkReply::NoError || status > 0;
-                if (transportOk && status < 400) {
-                    const QByteArray body = limitedBody(reply);
-                    if (!body.isEmpty())
-                        m_detailBodies.append(body);
-                }
-                if (--m_detailsLeft == 0)
-                    finishDetails(generation);
-            });
-        }
-    }
-
-    void MonitorController::finishDetails(int generation)
-    {
-        if (generation != m_generation)
-            return;
-        MonitorParseInput input;
-        input.transportOk = true;
-        input.health = m_healthBody;
-        input.servers = m_serversBody;
-        input.overview = m_overviewBody;
-        input.serverDetails = m_detailBodies;
-        input.nowSec = QDateTime::currentSecsSinceEpoch();
-        if (parseMonitorBundle(input).devices.isEmpty()) {
-            loadPeers(generation, QStringLiteral("/api/peers"));
-            return;
-        }
-        assemble(generation, {});
-    }
-
-    void MonitorController::loadPeers(int generation, const QString &path)
-    {
-        if (m_peersTried && path.endsWith(QLatin1String("/api/peers"))) {
-            assemble(generation, {});
-            return;
-        }
-        if (path.endsWith(QLatin1String("/api/peers")))
-            m_peersTried = true;
-        get(generation, path, [this, generation, path](const HttpResult &result) {
-            if (generation != m_generation)
-                return;
-            const bool useful = result.transportOk && result.httpStatus < 400 && !result.body.isEmpty();
-            if (!useful && path.endsWith(QLatin1String("/api/peers"))) {
-                loadPeers(generation, QStringLiteral("/api/clients"));
-                return;
             }
-            assemble(generation, useful ? result.body : QByteArray());
-        });
+            if (target.serverName.isEmpty())
+                target.serverName = m_serversController->notificationDisplayName(serverId);
+            if (target.hostName.isEmpty())
+                target.hostName = target.credentials.hostName;
+            if (target.serverName.isEmpty() && target.hostName.isEmpty())
+                continue;
+            targets.append(target);
+        }
+        return targets;
     }
 
-    void MonitorController::assemble(int generation, const QByteArray &peersBody)
+    void MonitorController::applyResults(const QVector<MonitorCollectResult> &results)
     {
-        if (generation != m_generation)
-            return;
-        MonitorParseInput input;
-        input.transportOk = true;
-        input.health = m_healthBody;
-        input.servers = m_serversBody;
-        input.overview = m_overviewBody;
-        input.serverDetails = m_detailBodies;
-        input.peers = peersBody;
-        input.nowSec = QDateTime::currentSecsSinceEpoch();
-        m_lastInput = input;
-        m_hasLastInput = true;
-        publish(parseMonitorBundle(input), m_serversFailed);
+        MonitorBundle bundle;
+        bool anySsh = false;
+        bool anySshOk = false;
+        bool anyAppStore = false;
+        bool anyMetric = false;
+        for (const MonitorCollectResult &result : results) {
+            bundle.servers.append(result.server);
+            bundle.devices += result.devices;
+            if (result.hasNetSample)
+                m_netSamples.insert(result.serverId, result.netSample);
+            if (result.fromAppStore)
+                anyAppStore = true;
+            if (result.sshAttempted)
+                anySsh = true;
+            if (result.sshOk)
+                anySshOk = true;
+            if (result.server.online || result.server.pingMs >= 0 || result.server.cpu >= 0)
+                anyMetric = true;
+        }
+
+        bundle.reachable = anyMetric || anySshOk || anyAppStore;
+        recommendBest(&bundle);
+        m_sshLimited = !anyAppStore && (!anySsh || !anySshOk);
+        m_lastBundle = bundle;
+        m_hasLastBundle = true;
+        publish(bundle);
         setRefreshing(false);
-        syncPinnedTheme();
     }
 
-    void MonitorController::publish(const MonitorBundle &bundle, bool serversFailed)
+    void MonitorController::recommendBest(MonitorBundle *bundle) const
     {
-        m_serversFailed = serversFailed;
+        int bestIndex = -1;
+        for (int i = 0; i < bundle->servers.size(); ++i) {
+            const MonitorServer &server = bundle->servers.at(i);
+            if (!server.online)
+                continue;
+            if (bestIndex < 0) {
+                bestIndex = i;
+                continue;
+            }
+            const MonitorServer &best = bundle->servers.at(bestIndex);
+            const double serverLoad = qMax(server.cpu, server.ram);
+            const double bestLoad = qMax(best.cpu, best.ram);
+            if (server.pingMs >= 0 && (best.pingMs < 0 || server.pingMs < best.pingMs)
+                && (serverLoad < 0 || bestLoad < 0 || serverLoad <= bestLoad + 15)) {
+                bestIndex = i;
+            } else if (best.pingMs < 0 && server.pingMs >= 0) {
+                bestIndex = i;
+            }
+        }
+        if (bestIndex < 0)
+            return;
+        const MonitorServer &best = bundle->servers.at(bestIndex);
+        bundle->bestName = best.name;
+        bundle->bestPingMs = best.pingMs;
+        bundle->bestCpu = best.cpu;
+        bundle->bestRam = best.ram;
+    }
+
+    void MonitorController::publish(const MonitorBundle &bundle)
+    {
         m_reachable = bundle.reachable;
-        m_blockAlert = bundle.blockAlert;
         m_hasDevices = !bundle.devices.isEmpty();
         m_bestServerName = bundle.bestName;
-        m_themeCode = bundle.themeCode;
 
-        if (!bundle.reachable)
-            m_statusText = tr("AmneziaMonitor is not running");
-        else if (serversFailed && bundle.servers.isEmpty())
-            m_statusText = tr("Monitor returned an error");
+        if (bundle.servers.isEmpty())
+            m_statusText = tr("No servers to monitor");
+        else if (m_sshLimited && !bundle.reachable)
+            m_statusText = tr("Could not read server status over SSH");
+        else if (m_sshLimited)
+            m_statusText = tr("CPU, memory and clients need a self-hosted server with SSH access");
         else
             m_statusText.clear();
 
@@ -811,7 +432,7 @@ namespace amnezia::monitor
         double headlineCpu = bundle.bestCpu;
         if (headlinePing < 0 || headlineCpu < 0) {
             for (const MonitorServer &server : bundle.servers) {
-                if (!server.online)
+                if (!server.online && server.pingMs < 0)
                     continue;
                 if (headlinePing < 0)
                     headlinePing = server.pingMs;
@@ -823,14 +444,12 @@ namespace amnezia::monitor
 
         if (!bundle.reachable)
             m_statusPillText.clear();
-        else if (bundle.blockAlert)
-            m_statusPillText = tr("Monitor · %1 · CPU %2 · block").arg(pingText(headlinePing), percentText(headlineCpu));
-        else
+        else if (headlineCpu >= 0)
             m_statusPillText = tr("Monitor · %1 · CPU %2").arg(pingText(headlinePing), percentText(headlineCpu));
+        else
+            m_statusPillText = tr("Monitor · %1").arg(pingText(headlinePing));
 
-        if (!bundle.bestText.isEmpty())
-            m_bestServerHint = bundle.bestText;
-        else if (!bundle.bestName.isEmpty()) {
+        if (!bundle.bestName.isEmpty()) {
             double load = -1;
             if (bundle.bestCpu >= 0)
                 load = bundle.bestCpu;
@@ -843,6 +462,7 @@ namespace amnezia::monitor
             m_bestServerHint.clear();
         }
 
+        const QString language = languageTag();
         m_servers.clear();
         m_serverNames.clear();
         for (const MonitorServer &server : bundle.servers) {
@@ -853,10 +473,11 @@ namespace amnezia::monitor
             map.insert(QStringLiteral("pingText"), pingText(server.pingMs));
             map.insert(QStringLiteral("cpuText"), percentText(server.cpu));
             map.insert(QStringLiteral("ramText"), percentText(server.ram));
-            map.insert(QStringLiteral("blockAlert"), server.blockAlert);
+            map.insert(QStringLiteral("uptimeText"), formatUptime(server.uptimeSec, language));
+            map.insert(QStringLiteral("trafficText"), formatBitrate(server.trafficBytesPerSec));
+            map.insert(QStringLiteral("blockAlert"), false);
             map.insert(QStringLiteral("peersOnline"), server.peersOnline);
             map.insert(QStringLiteral("peersTotal"), server.peersTotal);
-            map.insert(QStringLiteral("themeCode"), server.themeCode);
             m_servers.append(map);
             m_serverNames.append(server.name);
         }
@@ -873,24 +494,6 @@ namespace amnezia::monitor
         }
         m_devices.setDevices(deviceRecords(bundle.devices));
         emit snapshotChanged();
-    }
-
-    void MonitorController::clearPresentation()
-    {
-        m_reachable = false;
-        m_blockAlert = false;
-        m_hasDevices = false;
-        m_serversFailed = false;
-        m_statusText.clear();
-        m_statusPillText.clear();
-        m_bestServerName.clear();
-        m_bestServerHint.clear();
-        m_themeCode.clear();
-        m_servers.clear();
-        m_serverNames.clear();
-        m_hasLastInput = false;
-        m_lastInput = {};
-        m_devices.setDevices({});
     }
 
     QString MonitorController::pingText(int pingMs) const

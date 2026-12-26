@@ -15,6 +15,8 @@ Item {
     property string pingText
     property string cpuText
     property string ramText
+    property string uptimeText
+    property string trafficText
     property bool blockAlert: false
     property int peersOnline: -1
     property int peersTotal: -1
@@ -72,6 +74,20 @@ Item {
             SmallTextType {
                 Layout.fillWidth: true
                 text: qsTr("Ping %1 · CPU %2 · RAM %3").arg(root.pingText).arg(root.cpuText).arg(root.ramText)
+                color: AmneziaStyle.color.textSecondary
+            }
+
+            SmallTextType {
+                Layout.fillWidth: true
+                visible: root.uptimeText !== "" || root.trafficText !== ""
+                text: {
+                    const parts = []
+                    if (root.uptimeText !== "")
+                        parts.push(qsTr("Uptime %1").arg(root.uptimeText))
+                    if (root.trafficText !== "")
+                        parts.push(qsTr("Traffic now %1").arg(root.trafficText))
+                    return parts.join(" · ")
+                }
                 color: AmneziaStyle.color.textSecondary
             }
 

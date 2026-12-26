@@ -576,11 +576,14 @@ if(NOT ANDROID)
     add_executable(test_monitor_parser
         testMonitorParser.cpp
         ../monitor_integration/monitorResponseParser.cpp
+        ../monitor_integration/monitorSshParser.cpp
+        ../monitor_integration/monitorAppStore.cpp
     )
 
     target_link_libraries(test_monitor_parser PRIVATE
         Qt6::Test
         Qt6::Core
+        Qt6::Sql
     )
 
     target_include_directories(test_monitor_parser PRIVATE

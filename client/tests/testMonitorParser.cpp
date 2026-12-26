@@ -1,5 +1,10 @@
+#include "monitor_integration/monitorAppStore.h"
 #include "monitor_integration/monitorResponseParser.h"
+#include "monitor_integration/monitorSshParser.h"
 
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QTemporaryDir>
 #include <QtTest>
 
 using namespace amnezia::monitor;
@@ -256,6 +261,99 @@ private slots:
         QCOMPARE(bundle.devices.size(), 1);
         QCOMPARE(bundle.devices.at(0).name, QStringLiteral("phone"));
         QCOMPARE(bundle.devices.at(0).rxBytes, qint64(1024));
+    }
+
+    void parsesHostMetricsFromProcFiles()
+    {
+        const QString stat = QStringLiteral("cpu  100 0 50 850 0 0 0 0\n"
+                                            "cpu  130 0 70 900 0 0 0 0\n");
+        QCOMPARE(cpuPercentFromSamples(parseProcStatSamples(stat)), 50.0);
+
+        const QString mem = QStringLiteral("MemTotal:       1000 kB\n"
+                                           "MemFree:         100 kB\n"
+                                           "MemAvailable:    750 kB\n");
+        QCOMPARE(parseMemPercent(mem), 25.0);
+        QCOMPARE(parseUptimeSeconds(QStringLiteral("1382400.12 99.0")), qint64(1382400));
+        QCOMPARE(formatUptime(1382400, QStringLiteral("en_US")), QStringLiteral("16 d 0 h"));
+        QCOMPARE(formatBitrate(17750.0), QStringLiteral("142 Kbit/s"));
+    }
+
+    void parsesNetDevRatesAndWgDumpWithoutKeepingKeys()
+    {
+        const QString first =
+                QStringLiteral("Inter-|   Receive                                                |  Transmit\n"
+                               " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets\n"
+                               "  eth0: 1000 1 0 0 0 0 0 0 2000 1 0 0 0 0 0 0\n"
+                               "    lo: 9 1 0 0 0 0 0 0 9 1 0 0 0 0 0 0\n");
+        const QString second = QStringLiteral("  eth0: 3000 1 0 0 0 0 0 0 6000 1 0 0 0 0 0 0\n");
+        double rx = -1;
+        double tx = -1;
+        QVERIFY(netRates(parseNetDev(first), parseNetDev(second), 2.0, &rx, &tx));
+        QCOMPARE(rx, 1000.0);
+        QCOMPARE(tx, 2000.0);
+
+        const QString dump = QStringLiteral(
+                "awg0\tPRIVATEKEYMUSTNOTAPPEAR\tSERVERPUB\t55424\toff\n"
+                "awg0\tPEERPUBKEYVALUE\t(none)\t203.0.113.8:1234\t198.51.100.7/32\t1700000000\t4096\t512\t25\n");
+        const QVector<MonitorWgPeer> peers = parseWgDump(dump);
+        QCOMPARE(peers.size(), 1);
+        QCOMPARE(peers.at(0).publicKey, QStringLiteral("PEERPUBKEYVALUE"));
+        QCOMPARE(peers.at(0).allowedIps, QStringLiteral("198.51.100.7/32"));
+        QCOMPARE(peers.at(0).handshakeSec, qint64(1700000000));
+        QCOMPARE(peers.at(0).rxBytes, qint64(4096));
+        QCOMPARE(peers.at(0).txBytes, qint64(512));
+        QVERIFY(!peers.at(0).publicKey.contains(QStringLiteral("PRIVATEKEY")));
+
+        const QHash<QString, QString> names = parseClientsTable(
+                QByteArrayLiteral("[{\"clientId\":\"PEERPUBKEYVALUE\",\"userData\":{\"clientName\":\"phone\"}}]"));
+        QCOMPARE(names.value(QStringLiteral("PEERPUBKEYVALUE")), QStringLiteral("phone"));
+    }
+
+    void readsMonitorAppDatabaseWithoutHttp()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("amnezia_monitor.db"));
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("monitor-app-test"));
+            db.setDatabaseName(path);
+            QVERIFY(db.open());
+            QSqlQuery query(db);
+            QVERIFY(query.exec(QStringLiteral(
+                    "CREATE TABLE polls (id INTEGER PRIMARY KEY, ts REAL, server TEXT, reachable INTEGER, ssh_ok "
+                    "INTEGER,"
+                    "tcp_ms REAL, ping_ms REAL, uptime_s REAL, cpu_pct REAL, mem_pct REAL, rx_bps REAL, tx_bps REAL,"
+                    "peers_total INTEGER, peers_online INTEGER)")));
+            QVERIFY(query.exec(QStringLiteral(
+                    "CREATE TABLE peers (id INTEGER PRIMARY KEY, ts REAL, server TEXT, container TEXT, pubkey TEXT,"
+                    "client TEXT, handshake INTEGER, rx INTEGER, tx INTEGER, online INTEGER)")));
+            QVERIFY(query.exec(QStringLiteral(
+                    "INSERT INTO polls (ts, server, reachable, ssh_ok, tcp_ms, ping_ms, uptime_s, cpu_pct, mem_pct,"
+                    "rx_bps, tx_bps, peers_total, peers_online) VALUES "
+                    "(1700000100, 'alpha', 1, 1, 40, 125, 1382400, 1, 25, 10000, 7750, 12, 3)")));
+            QVERIFY(query.exec(QStringLiteral(
+                    "INSERT INTO peers (ts, server, container, pubkey, client, handshake, rx, tx, online) VALUES "
+                    "(1700000100, 'alpha', 'amnezia-awg', 'PEERPUBKEYVALUE', 'phone', 1700000088, 4096, 512, 1)")));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("monitor-app-test"));
+
+        const QVector<MonitorCollectResult> results = readMonitorAppStore(path, qint64(1700000100) * 1000);
+        QCOMPARE(results.size(), 1);
+        QVERIFY(results.at(0).fromAppStore);
+        QCOMPARE(results.at(0).server.name, QStringLiteral("alpha"));
+        QCOMPARE(results.at(0).server.pingMs, 125);
+        QCOMPARE(results.at(0).server.cpu, 1.0);
+        QCOMPARE(results.at(0).server.ram, 25.0);
+        QCOMPARE(results.at(0).server.uptimeSec, qint64(1382400));
+        QCOMPARE(results.at(0).server.trafficBytesPerSec, 17750.0);
+        QCOMPARE(results.at(0).server.peersOnline, 3);
+        QCOMPARE(results.at(0).server.peersTotal, 12);
+        QCOMPARE(results.at(0).devices.size(), 1);
+        QCOMPARE(results.at(0).devices.at(0).name, QStringLiteral("phone"));
+        QCOMPARE(results.at(0).devices.at(0).handshakeAgeSec, qint64(12));
+        QVERIFY(results.at(0).devices.at(0).online);
+        QVERIFY(readMonitorAppStore(dir.filePath(QStringLiteral("missing.db")), 0).isEmpty());
     }
 };
 
