@@ -247,8 +247,26 @@ Item {
                     }
 
                     CaptionTextType {
-                        visible: CountryThemeController.badgeDetail !== ""
-                        text: CountryThemeController.badgeDetail
+                        readonly property string pingText: {
+                            if (CountryThemeController.pinned) {
+                                return ""
+                            }
+                            return ServerLatencyController.revision >= 0
+                                    ? ServerLatencyController.pingTextForServer(ServersUiController.defaultServerId) : ""
+                        }
+                        readonly property string detailText: {
+                            const detail = CountryThemeController.badgeDetail
+                            if (detail === "") {
+                                return pingText
+                            }
+                            if (pingText === "") {
+                                return detail
+                            }
+                            return detail + " · " + pingText
+                        }
+
+                        visible: detailText !== ""
+                        text: detailText
                         color: AmneziaStyle.color.textSecondary
                     }
                 }

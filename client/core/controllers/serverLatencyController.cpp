@@ -16,8 +16,8 @@
 #include "core/models/containerConfig.h"
 #include "core/protocols/vpnProtocol.h"
 #include "core/utils/constants/apiKeys.h"
+#include "core/utils/endpointLatencyProbe.h"
 #include "core/utils/serverEndpoint.h"
-#include "core/utils/tcpLatencyProbe.h"
 #include "monitor_integration/monitorClient.h"
 
 using namespace amnezia;
@@ -106,7 +106,7 @@ void ServerLatencyController::refresh()
                 countryEndpoint = endpoint;
             }
             if (!countryEndpoint.isValid()) {
-                m_countryPingMs.remove(countryCode);
+                m_countryPingMs.remove(countryCode.toLower());
                 continue;
             }
             targets.append({ serverId, countryCode, countryEndpoint.host, countryEndpoint.port });
@@ -184,7 +184,7 @@ QString ServerLatencyController::pingTextForCountry(const QString &countryCode) 
         return {};
     }
 
-    const QString countryPing = formatPing(m_countryPingMs.value(countryCode, -1));
+    const QString countryPing = formatPing(m_countryPingMs.value(countryCode.toLower(), -1));
     if (!countryPing.isEmpty()) {
         return countryPing;
     }
@@ -261,7 +261,7 @@ void ServerLatencyController::startProbe(const ProbeTarget &target, const int ge
     const QString serverId = target.serverId;
     const QString countryCode = target.countryCode;
     (void)QtConcurrent::run([this, host, port, serverId, countryCode, generation]() {
-        const int pingMs = measureTcpLatencyMs(host, port, probeTimeoutMs);
+        const int pingMs = measureEndpointLatencyMs(host, port, probeTimeoutMs);
         QMetaObject::invokeMethod(
                 this,
                 [this, serverId, countryCode, pingMs, generation]() {
@@ -269,10 +269,11 @@ void ServerLatencyController::startProbe(const ProbeTarget &target, const int ge
                         return;
                     }
                     if (!countryCode.isEmpty()) {
+                        const QString countryKey = countryCode.toLower();
                         if (pingMs >= 0) {
-                            m_countryPingMs.insert(countryCode, pingMs);
+                            m_countryPingMs.insert(countryKey, pingMs);
                         } else {
-                            m_countryPingMs.remove(countryCode);
+                            m_countryPingMs.remove(countryKey);
                         }
                     } else if (pingMs >= 0) {
                         m_pingMs.insert(serverId, pingMs);

@@ -558,9 +558,43 @@ if(NOT ANDROID)
         GITHUB_APP_UPDATE_SAMPLE_JSON="${CMAKE_CURRENT_SOURCE_DIR}/githubAppUpdateSample.json"
     )
 
+    add_executable(test_server_endpoint
+        testServerEndpoint.cpp
+        ../core/utils/serverEndpoint.cpp
+        ../core/models/containerConfig.cpp
+        ../core/models/protocolConfig.cpp
+        ../core/models/protocols/awgProtocolConfig.cpp
+        ../core/models/protocols/wireGuardProtocolConfig.cpp
+        ../core/models/protocols/openVpnProtocolConfig.cpp
+        ../core/models/protocols/xrayProtocolConfig.cpp
+        ../core/models/protocols/ikev2ProtocolConfig.cpp
+        ../core/models/protocols/sftpProtocolConfig.cpp
+        ../core/models/protocols/socks5ProxyProtocolConfig.cpp
+        ../core/models/protocols/torProtocolConfig.cpp
+        ../core/models/protocols/dnsProtocolConfig.cpp
+        ../core/models/protocols/mtProxyProtocolConfig.cpp
+        ../core/models/protocols/telemtProtocolConfig.cpp
+        ../core/models/protocols/tProxyProtocolConfig.cpp
+        ../core/utils/containers/containerUtils.cpp
+        ../core/protocols/protocolUtils.cpp
+        ../core/utils/containerEnum.h
+        ../core/utils/protocolEnum.h
+    )
+
+    target_link_libraries(test_server_endpoint PRIVATE
+        Qt6::Test
+        Qt6::Core
+    )
+
+    target_include_directories(test_server_endpoint PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
     add_executable(test_tcp_latency_probe
         testTcpLatencyProbe.cpp
         ../core/utils/tcpLatencyProbe.cpp
+        ../core/utils/icmpLatencyProbe.cpp
+        ../core/utils/endpointLatencyProbe.cpp
     )
 
     target_link_libraries(test_tcp_latency_probe PRIVATE
@@ -568,6 +602,13 @@ if(NOT ANDROID)
         Qt6::Core
         Qt6::Network
     )
+
+    if(WIN32)
+        target_link_libraries(test_tcp_latency_probe PRIVATE
+            iphlpapi
+            ws2_32
+        )
+    endif()
 
     target_include_directories(test_tcp_latency_probe PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -643,6 +684,7 @@ if(NOT ANDROID)
     add_test(NAME IpSplitTunnelingLargeListTest    COMMAND test_ip_split_tunneling_large_list)
     add_test(NAME CountryThemeTest                 COMMAND test_country_theme)
     add_test(NAME GithubAppUpdateTest              COMMAND test_github_app_update)
+    add_test(NAME ServerEndpointTest               COMMAND test_server_endpoint)
     add_test(NAME TcpLatencyProbeTest              COMMAND test_tcp_latency_probe)
     add_test(NAME MonitorParserTest                COMMAND test_monitor_parser)
     add_test(NAME AppMonitorTest                   COMMAND test_app_monitor)
