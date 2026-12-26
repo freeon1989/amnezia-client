@@ -72,6 +72,8 @@ void LocalSocketController::errorOccurred(
       return;
     }
 
+    m_activatePending = false;
+    m_pendingActivate = QJsonObject();
     emit initialized(false, false, QDateTime());
   }
 
@@ -104,11 +106,11 @@ void LocalSocketController::initializeInternal() {
   m_daemonState = eInitializing;
 
 #ifdef MZ_WINDOWS
-  QString path = "\\\\.\\pipe\\amneziavpn";
+  QString path = "\\\\.\\pipe\\FreeonVPN";
 #else
-  QString path = "/var/run/amneziavpn/daemon.socket";
+  QString path = "/var/run/freeonvpn/daemon.socket";
   if (!QFileInfo::exists(path)) {
-    path = "/tmp/amneziavpn.socket";
+    path = "/tmp/freeonvpn.socket";
   }
 #endif
 
@@ -123,6 +125,15 @@ void LocalSocketController::daemonConnected() {
 }
 
 void LocalSocketController::activate(const QJsonObject &rawConfig) {
+  if (m_daemonState != eReady) {
+    m_pendingActivate = rawConfig;
+    m_activatePending = true;
+    return;
+  }
+  activateNow(rawConfig);
+}
+
+void LocalSocketController::activateNow(const QJsonObject &rawConfig) {
   QString protocolName = rawConfig.value("protocol").toString();
 
   int splitTunnelType = rawConfig.value("splitTunnelType").toInt();
@@ -268,6 +279,9 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
 void LocalSocketController::deactivate() {
   logger.debug() << "Deactivating";
 
+  m_activatePending = false;
+  m_pendingActivate = QJsonObject();
+
   if (m_daemonState != eReady) {
     logger.debug() << "No disconnect, controller is not ready";
     emit disconnected();
@@ -401,6 +415,12 @@ void LocalSocketController::parseCommand(const QByteArray& command) {
     }
 
     emit initialized(true, connected.toBool(), datetime);
+    if (m_activatePending) {
+      const QJsonObject pendingActivate = m_pendingActivate;
+      m_pendingActivate = QJsonObject();
+      m_activatePending = false;
+      activateNow(pendingActivate);
+    }
     return;
   }
 

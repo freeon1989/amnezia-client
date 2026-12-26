@@ -22,6 +22,9 @@ private slots:
                 != QString::fromLatin1(windows_side_by_side::kForeignProductName));
         QVERIFY(!QString::fromLatin1(windows_side_by_side::kIpcUrl).contains(QStringLiteral("AmneziaVPN")));
         QVERIFY(!QString::fromLatin1(windows_side_by_side::kTunnelPipe).contains(QStringLiteral("AmneziaVPN")));
+        QCOMPARE(QString::fromLatin1(windows_side_by_side::kDaemonPipe), QStringLiteral("\\\\.\\pipe\\FreeonVPN"));
+        QVERIFY(QString::fromLatin1(windows_side_by_side::kDaemonPipe)
+                != QString::fromLatin1(windows_side_by_side::kForeignDaemonPipe));
         QCOMPARE(QString::fromLatin1(windows_side_by_side::kSharedSplitTunnelDevice),
                  QStringLiteral("MULLVADSPLITTUNNEL"));
         QCOMPARE(QString::fromLatin1(windows_side_by_side::kSharedSplitTunnelDriverFile),

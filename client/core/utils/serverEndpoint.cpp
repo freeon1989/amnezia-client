@@ -22,6 +22,20 @@ namespace amnezia
             return ok ? port : 0;
         }
 
+        void applyNativeEndpoint(ServerEndpoint &endpoint, const QString &nativeConfig)
+        {
+            if (endpoint.isValid() || nativeConfig.isEmpty()) {
+                return;
+            }
+            const ServerEndpoint nativeEndpoint = endpointFromNativeConfig(nativeConfig);
+            if (endpoint.host.isEmpty()) {
+                endpoint.host = nativeEndpoint.host;
+            }
+            if (endpoint.port <= 0) {
+                endpoint.port = nativeEndpoint.port;
+            }
+        }
+
         QString firstHost(const QString &preferred, const QString &fallback)
         {
             return preferred.isEmpty() ? fallback : preferred;
@@ -40,6 +54,7 @@ namespace amnezia
                 if (awg->hasClientConfig()) {
                     endpoint.host = firstHost(awg->clientConfig->hostName, serverHostName);
                     endpoint.port = awg->clientConfig->port;
+                    applyNativeEndpoint(endpoint, awg->clientConfig->nativeConfig);
                 }
                 if (endpoint.port <= 0) {
                     endpoint.port = parsePort(awg->serverConfig.port);
@@ -53,6 +68,7 @@ namespace amnezia
                 if (wireGuard->hasClientConfig()) {
                     endpoint.host = firstHost(wireGuard->clientConfig->hostName, serverHostName);
                     endpoint.port = wireGuard->clientConfig->port;
+                    applyNativeEndpoint(endpoint, wireGuard->clientConfig->nativeConfig);
                 }
                 if (endpoint.port <= 0) {
                     endpoint.port = parsePort(wireGuard->serverConfig.port);
@@ -103,12 +119,7 @@ namespace amnezia
             }
         }
 
-        const QJsonValue portValue = countryObject.value(QStringLiteral("port"));
-        if (portValue.isDouble()) {
-            endpoint.port = portValue.toInt();
-        } else {
-            endpoint.port = parsePort(portValue.toString());
-        }
+        endpoint.port = portFromJsonValue(countryObject.value(QStringLiteral("port")));
 
         const QString endpointValue = countryObject.value(QStringLiteral("endpoint")).toString().trimmed();
         if (!endpointValue.isEmpty()) {
@@ -125,6 +136,47 @@ namespace amnezia
             }
         }
 
+        return endpoint;
+    }
+
+    int portFromJsonValue(const QJsonValue &value)
+    {
+        if (value.isDouble()) {
+            return value.toInt();
+        }
+        return parsePort(value.toString());
+    }
+
+    ServerEndpoint endpointFromNativeConfig(const QString &nativeConfig)
+    {
+        ServerEndpoint endpoint;
+        const QStringList lines = nativeConfig.split(QLatin1Char('\n'));
+        for (const QString &rawLine : lines) {
+            const QString line = rawLine.trimmed();
+            if (!line.startsWith(QLatin1String("Endpoint"), Qt::CaseInsensitive)) {
+                continue;
+            }
+            const int separator = line.indexOf(QLatin1Char('='));
+            if (separator < 0) {
+                continue;
+            }
+            const QString endpointValue = line.mid(separator + 1).trimmed();
+            if (endpointValue.startsWith(QLatin1Char('['))) {
+                const int closing = endpointValue.indexOf(QLatin1Char(']'));
+                if (closing > 1 && closing + 2 < endpointValue.size()
+                    && endpointValue.at(closing + 1) == QLatin1Char(':')) {
+                    endpoint.host = endpointValue.mid(1, closing - 1);
+                    endpoint.port = parsePort(endpointValue.mid(closing + 2));
+                }
+                break;
+            }
+            const int colon = endpointValue.lastIndexOf(QLatin1Char(':'));
+            if (colon > 0 && colon < endpointValue.size() - 1) {
+                endpoint.host = endpointValue.left(colon);
+                endpoint.port = parsePort(endpointValue.mid(colon + 1));
+            }
+            break;
+        }
         return endpoint;
     }
 

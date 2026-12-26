@@ -13,6 +13,8 @@ namespace windows_side_by_side
     inline constexpr char kIpcUrl[] = "local:FreeonVPNService";
     inline constexpr char kInstanceServerName[] = "FreeonVPNInstance";
     inline constexpr char kTunnelPipe[] = "\\\\.\\pipe\\ProtectedPrefix\\Administrators\\AmneziaWG\\FreeonVPN";
+    inline constexpr char kDaemonPipe[] = "\\\\.\\pipe\\FreeonVPN";
+    inline constexpr char kForeignDaemonPipe[] = "\\\\.\\pipe\\amneziavpn";
 
     inline constexpr char kForeignProductName[] = "AmneziaVPN";
     inline constexpr char kForeignServiceName[] = "AmneziaVPN-service";

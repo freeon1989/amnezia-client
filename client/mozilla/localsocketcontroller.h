@@ -6,6 +6,7 @@
 #define LOCALSOCKETCONTROLLER_H
 
 #include <QHostAddress>
+#include <QJsonObject>
 #include <QLocalSocket>
 #include <QTimer>
 #include <functional>
@@ -46,6 +47,7 @@ class LocalSocketController final : public ControllerImpl {
   void parseCommand(const QByteArray& command);
 
   void write(const QJsonObject& json);
+  void activateNow(const QJsonObject& rawConfig);
 
  private:
   enum {
@@ -61,6 +63,8 @@ class LocalSocketController final : public ControllerImpl {
 
   QString m_deviceIpv4;
   std::function<void(const QString&)> m_logCallback = nullptr;
+  QJsonObject m_pendingActivate;
+  bool m_activatePending = false;
 
   QTimer m_initializingTimer;
   uint32_t m_initializingRetry = 0;
