@@ -1,3 +1,20 @@
+#if defined(_WIN32)
+    #ifndef WIN32_LEAN_AND_MEAN
+        #define WIN32_LEAN_AND_MEAN
+    #endif
+    #ifndef NOMINMAX
+        #define NOMINMAX
+    #endif
+    // winsock2.h must be included before windows.h and iphlpapi.h.
+    // clang-format off
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+    #include <windows.h>
+    #include <iphlpapi.h>
+    #include <icmpapi.h>
+// clang-format on
+#endif
+
 #include "icmpLatencyProbe.h"
 
 #ifdef Q_OS_WIN
@@ -6,15 +23,6 @@
     #include <QByteArray>
     #include <QHostAddress>
     #include <QHostInfo>
-
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif
-    #include <icmpapi.h>
-    #include <iphlpapi.h>
-    #include <windows.h>
-    #include <winsock2.h>
-    #include <ws2tcpip.h>
 #elif !defined(Q_OS_IOS)
     #include <QProcess>
     #include <QProcessEnvironment>
