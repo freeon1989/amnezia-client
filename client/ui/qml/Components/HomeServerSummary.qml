@@ -70,7 +70,7 @@ ColumnLayout {
         largeText: true
         maximumLineCount: 2
         text: {
-            const String pingLoad = ServerLatencyController.revision >= 0
+            const pingLoad = ServerLatencyController.revision >= 0
                     ? ServerLatencyController.summaryForServer(ServersUiController.defaultServerId) : ""
             if (pingLoad === "") {
                 return ServersUiController.defaultServerDescriptionCollapsed

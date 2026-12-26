@@ -170,6 +170,7 @@ Item {
             id: heroine
 
             readonly property bool compact: root.width < 760
+            readonly property bool narrow: root.width < 420
 
             enabled: false
             opacity: CountryThemeController.showHeroine ? 1 : 0
@@ -179,10 +180,12 @@ Item {
             smooth: true
             mipmap: true
             source: CountryThemeController.heroineUrl
-            width: compact ? Math.min(root.width * 0.42, 220) : Math.min(root.width * 0.34, 460)
-            height: compact ? Math.min(root.height * 0.26, 230) : Math.min(root.height * 0.86, 760)
+            width: compact ? (narrow ? Math.min(root.width * 0.46, 190) : Math.min(root.width * 0.48, 280))
+                           : Math.min(root.width * 0.42, 520)
+            height: compact ? (narrow ? Math.min(root.height * 0.34, 270) : Math.min(root.height * 0.54, 460))
+                            : Math.min(root.height * 0.90, 820)
             x: root.width - width - (compact ? 0 : 8)
-            y: root.height - height - (compact ? root.height * 0.21 : 0)
+            y: root.height - height - (compact ? Math.max(root.height * 0.22, 148) : 0)
 
             Behavior on opacity {
                 NumberAnimation {

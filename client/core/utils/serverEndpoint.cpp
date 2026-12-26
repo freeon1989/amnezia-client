@@ -1,5 +1,8 @@
 #include "serverEndpoint.h"
 
+#include <QJsonValue>
+#include <QStringList>
+
 #include "core/models/protocols/awgProtocolConfig.h"
 #include "core/models/protocols/ikev2ProtocolConfig.h"
 #include "core/models/protocols/openVpnProtocolConfig.h"
@@ -82,6 +85,44 @@ namespace amnezia
                 endpoint.port = 500;
             }
             return endpoint;
+        }
+
+        return endpoint;
+    }
+
+    ServerEndpoint endpointFromCountryObject(const QJsonObject &countryObject)
+    {
+        ServerEndpoint endpoint;
+        const QStringList hostKeys { QStringLiteral("hostName"), QStringLiteral("hostname"), QStringLiteral("host"),
+                                     QStringLiteral("ip"), QStringLiteral("address") };
+        for (const QString &key : hostKeys) {
+            const QString host = countryObject.value(key).toString().trimmed();
+            if (!host.isEmpty()) {
+                endpoint.host = host;
+                break;
+            }
+        }
+
+        const QJsonValue portValue = countryObject.value(QStringLiteral("port"));
+        if (portValue.isDouble()) {
+            endpoint.port = portValue.toInt();
+        } else {
+            endpoint.port = parsePort(portValue.toString());
+        }
+
+        const QString endpointValue = countryObject.value(QStringLiteral("endpoint")).toString().trimmed();
+        if (!endpointValue.isEmpty()) {
+            const int separatorIndex = endpointValue.lastIndexOf(QLatin1Char(':'));
+            if (separatorIndex > 0 && separatorIndex < endpointValue.size() - 1) {
+                if (endpoint.host.isEmpty()) {
+                    endpoint.host = endpointValue.left(separatorIndex);
+                }
+                if (endpoint.port <= 0) {
+                    endpoint.port = parsePort(endpointValue.mid(separatorIndex + 1));
+                }
+            } else if (endpoint.host.isEmpty()) {
+                endpoint.host = endpointValue;
+            }
         }
 
         return endpoint;
