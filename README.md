@@ -11,7 +11,7 @@
 
 </div>
 
-## ⬇️ Скачать / Download (`v1.0.5`)
+## ⬇️ Скачать / Download (`v1.0.6`)
 
 **FreeonVPN** ставится рядом с оригинальной **AmneziaVPN** без конфликтов: отдельная папка `C:\Program Files\FreeonVPN`, процессы `FreeonVPN.exe` / `FreeonVPN-service.exe`, на Linux `/opt/FreeonVPN` и `FreeonVPN.service`, на Android отдельный пакет `org.freeon.vpn`.
 **FreeonVPN** installs side by side with the original **AmneziaVPN** without conflicts: separate folder `C:\Program Files\FreeonVPN`, processes `FreeonVPN.exe` / `FreeonVPN-service.exe`, on Linux `/opt/FreeonVPN` and `FreeonVPN.service`, on Android a separate package `org.freeon.vpn`.
@@ -19,14 +19,14 @@
 
 | Платформа / Platform | Файл / File | SHA-256 |
 |---|---|---|
-| 🪟 **Windows** (установщик / installer) | [`FreeonVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_windows_x64.exe.sha256) |
-| 🪟 **Windows** (MSI) | [`FreeonVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_windows_x64.msi.sha256) |
-| 🤖 **Android** (`arm64-v8a`, APK) | [`FreeonVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_arm64-v8a.apk.sha256) |
-| 🐧 **Linux x64** (`.run`) | [`FreeonVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_linux_x64.run.sha256) |
+| 🪟 **Windows** (установщик / installer) | [`FreeonVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.11_windows_x64.exe.sha256) |
+| 🪟 **Windows** (MSI) | [`FreeonVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.11_windows_x64.msi.sha256) |
+| 🤖 **Android** (`arm64-v8a`, APK) | [`FreeonVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_arm64-v8a.apk.sha256) |
+| 🐧 **Linux x64** (`.run`) | [`FreeonVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.11_linux_x64.run.sha256) |
 
-**v1.0.5.** На Windows FreeonVPN больше не запускает драйвер раздельного туннелирования при старте службы, поэтому подключение с обходом РФ проходит, даже если рядом установлена оригинальная AmneziaVPN. Список исключений на Windows загружается быстрее, список подсетей обхода не сокращён. Раздельное туннелирование по приложениям по-прежнему нельзя использовать одновременно с драйвером раздельного туннелирования AmneziaVPN.
+**v1.0.6.** Amnezia Premium показывает выбранную страну и флаг после обновления подписки. Проверка обновлений смотрит релизы FreeonVPN на GitHub. Установленный v1.0.5 эту проверку ещё не умеет, поэтому v1.0.6 нужно поставить вручную.
 
-**v1.0.5.** On Windows, FreeonVPN no longer starts the split-tunnel driver when the service starts, so connecting with the Russian bypass works even when the original AmneziaVPN is installed. The exclusions list on Windows loads faster, and the bypass subnet list is not reduced. App-based split tunneling still cannot run at the same time as AmneziaVPN's split-tunnel driver.
+**v1.0.6.** Amnezia Premium shows the selected country and flag after the subscription refresh. Update checks look at FreeonVPN releases on GitHub. Installed v1.0.5 cannot do that check yet, so v1.0.6 has to be installed manually.
 
 📦 [Все релизы и контрольные суммы `.sha256` / All releases and checksums](https://github.com/freeon1989/amnezia-client/releases/latest)
 
@@ -63,6 +63,7 @@
 - 👁️ **Монитор приложений и детектор проверок VPN** (`v1.0.3`): экран «Монитор приложений» показывает, какие программы идут через туннель, а какие в обходе. Российские приложения (Ozon, банки, маркетплейсы и отмеченные вручную) получают предупреждение, если через VPN обращаются к facebook, instagram, x, youtube, google, STUN/WebRTC или сервисам проверки IP. Кнопка «В полный обход VPN» сразу добавляет приложение в исключения split tunneling. На Windows список читает служба FreeonVPN-service, на Android — VpnService без root; на Linux и macOS экран остаётся и показывает уже обойдённые приложения.
 - 📱 **Список приложений в мониторе на Android** (`v1.0.4`): на Android «Монитор приложений» показывает установленные приложения с поиском и иконками, и прямо из списка можно назначить маршрут: «В РФ · напрямую» или «Внешние · через VPN». Новый маршрут применяется при следующем подключении VPN. При обновлении список больше не дёргается и не уезжает наверх.
 - 🪟 **Windows рядом с AmneziaVPN и быстрее список исключений** (`v1.0.5`): драйвер раздельного туннелирования больше не стартует вместе со службой, поэтому обход РФ подключается и при установленной оригинальной AmneziaVPN. Список исключений на Windows загружается быстрее.
+- 🌍 **Страна Amnezia Premium и обновление через GitHub** (`v1.0.6`): после обновления подписки Premium показывает выбранную страну и флаг. Проверка обновлений берёт релизы FreeonVPN с GitHub.
 - 🔄 **Бесплатное ежедневное автообновление RU-подсетей** (`v1.0.2`): раз в 24 часа из ветки `ru-subnets-data` (8 703 диапазона RIPE + ipdeny), локальный кэш, откат на встроенный список, кнопка «Обновить сейчас».
 - 🤖 **Автоматические сборки** для Windows, Android (`arm64-v8a`) и Linux; Android-APK подписан постоянным ключом.
 
@@ -76,6 +77,7 @@
 - 👁️ **App monitor and VPN-probe detector** (`v1.0.3`): the "App monitor" screen shows which apps use the tunnel and which bypass it. Russian apps (Ozon, banks, marketplaces, plus any app you mark) get a warning when they reach facebook, instagram, x, youtube, google, STUN/WebRTC or public IP checkers through the VPN. "Bypass VPN completely" adds the app to split-tunneling exclusions. Windows reads the connection table in FreeonVPN-service, Android does it in VpnService without root; on Linux and macOS the screen stays up and lists apps that are already bypassed.
 - 📱 **Android app list in the app monitor** (`v1.0.4`): on Android, "App monitor" lists installed apps with search and icons, and you can assign a route from that list: "В РФ · напрямую" or "Внешние · через VPN". The new route applies on the next VPN connection. The list no longer jumps and scrolls back to the top when it refreshes.
 - 🪟 **Windows side by side with AmneziaVPN and a faster exclusions list** (`v1.0.5`): the split-tunnel driver no longer starts with the service, so the Russian bypass can connect while the original AmneziaVPN is installed. The exclusions list on Windows loads faster.
+- 🌍 **Amnezia Premium country and GitHub updates** (`v1.0.6`): after the subscription refresh, Premium shows the selected country and flag. Update checks read FreeonVPN releases from GitHub.
 - 🔄 **Free daily auto-update of RU subnets** (`v1.0.2`): every 24 hours from the `ru-subnets-data` branch (8,703 ranges from RIPE + ipdeny), local cache, fallback to the built-in list, "Update now" button.
 - 🤖 **Automated builds** for Windows, Android (`arm64-v8a`) and Linux; the Android APK is signed with a persistent key.
 
