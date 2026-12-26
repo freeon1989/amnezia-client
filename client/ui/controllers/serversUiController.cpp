@@ -216,6 +216,15 @@ QString ServersUiController::getDefaultServerImagePathCollapsed() const
     return QString("qrc:/countriesFlags/images/flagKit/%1.svg").arg(flagCode);
 }
 
+QString ServersUiController::getDefaultServerCountryCode() const
+{
+    const auto &description = serverDescriptionById(getDefaultServerId());
+    if (!description.isApiV2) {
+        return "";
+    }
+    return apiUtils::getCountryFlagCode(description.apiServerCountryCodeL10n, description.apiServerCountryCode);
+}
+
 QString ServersUiController::getDefaultServerDescriptionExpanded() const
 {
     return serverDescriptionById(getDefaultServerId()).expandedServerDescription;

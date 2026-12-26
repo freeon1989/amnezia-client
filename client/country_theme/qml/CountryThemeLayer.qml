@@ -13,6 +13,7 @@ Item {
                     ServersUiController.defaultServerDescriptionCollapsed + "\n"
                     + ServersUiController.defaultServerDescriptionExpanded + "\n"
                     + ServersUiController.defaultServerImagePathCollapsed)
+        CountryThemeController.noteServerCountry(ServersUiController.defaultServerCountryCode)
         CountryThemeController.setVpnConnected(ConnectionController.isConnected)
         CountryThemeController.useRussianNames = LanguageUiController.currentLanguageName === "Русский"
     }

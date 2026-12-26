@@ -69,7 +69,17 @@ ColumnLayout {
 
         largeText: true
         maximumLineCount: 2
-        text: ServersUiController.defaultServerDescriptionCollapsed
+        text: {
+            const String pingLoad = ServerLatencyController.revision >= 0
+                    ? ServerLatencyController.summaryForServer(ServersUiController.defaultServerId) : ""
+            if (pingLoad === "") {
+                return ServersUiController.defaultServerDescriptionCollapsed
+            }
+            if (ServersUiController.defaultServerDescriptionCollapsed === "") {
+                return pingLoad
+            }
+            return ServersUiController.defaultServerDescriptionCollapsed + " · " + pingLoad
+        }
         leftImageSource: ServersUiController.defaultServerImagePathCollapsed
         leftImageColor: AmneziaStyle.color.transparent
         leftImageWidth: 20

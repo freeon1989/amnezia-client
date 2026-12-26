@@ -69,6 +69,28 @@ jobs:
         submodules: 'true'
         fetch-depth: 10
 
+    - name: 'Check gateway build secrets'
+      shell: bash
+      run: |
+        missing=()
+        for name in PROD_AGW_PUBLIC_KEY_B64 PROD_S3_ENDPOINT FALLBACK_S3_ENDPOINT \
+                    SANDBOX_AGW_PUBLIC_KEY_B64 SANDBOX_AGW_ENDPOINT SANDBOX_S3_ENDPOINT \
+                    FREE_V2_ENDPOINT PREM_V1_ENDPOINT; do
+          if [ -z "${!name}" ]; then
+            missing+=("$name")
+          fi
+        done
+        if [ "${#missing[@]}" -gt 0 ]; then
+          echo "::warning::Gateway secrets are empty: ${missing[*]}. Premium and Free API calls fail with ErrorCode 1105 until these GitHub Actions secrets are set."
+          {
+            echo "### Missing gateway secrets"
+            echo
+            echo "These names are empty in this build. Values are not printed."
+            echo
+            printf -- '- `%s`\n' "${missing[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
     - name: 'Build project'
       shell: bash
       env:
@@ -162,6 +184,28 @@ jobs:
 
     - name: 'Install conan'
       run: pip install "conan==2.28.0"
+
+    - name: 'Check gateway build secrets'
+      shell: bash
+      run: |
+        missing=()
+        for name in PROD_AGW_PUBLIC_KEY_B64 PROD_S3_ENDPOINT FALLBACK_S3_ENDPOINT \
+                    SANDBOX_AGW_PUBLIC_KEY_B64 SANDBOX_AGW_ENDPOINT SANDBOX_S3_ENDPOINT \
+                    FREE_V2_ENDPOINT PREM_V1_ENDPOINT; do
+          if [ -z "${!name}" ]; then
+            missing+=("$name")
+          fi
+        done
+        if [ "${#missing[@]}" -gt 0 ]; then
+          echo "::warning::Gateway secrets are empty: ${missing[*]}. Premium and Free API calls fail with ErrorCode 1105 until these GitHub Actions secrets are set."
+          {
+            echo "### Missing gateway secrets"
+            echo
+            echo "These names are empty in this build. Values are not printed."
+            echo
+            printf -- '- `%s`\n' "${missing[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
 
     - name: 'Build project'
       shell: cmd
@@ -321,6 +365,28 @@ jobs:
     - name: Install Ninja
       run: sudo apt-get update && sudo apt-get install -y ninja-build
 
+    - name: Check gateway build secrets
+      shell: bash
+      run: |
+        missing=()
+        for name in PROD_AGW_PUBLIC_KEY_B64 PROD_S3_ENDPOINT FALLBACK_S3_ENDPOINT \
+                    SANDBOX_AGW_PUBLIC_KEY_B64 SANDBOX_AGW_ENDPOINT SANDBOX_S3_ENDPOINT \
+                    FREE_V2_ENDPOINT PREM_V1_ENDPOINT; do
+          if [ -z "${!name}" ]; then
+            missing+=("$name")
+          fi
+        done
+        if [ "${#missing[@]}" -gt 0 ]; then
+          echo "::warning::Gateway secrets are empty: ${missing[*]}. Premium and Free API calls fail with ErrorCode 1105 until these GitHub Actions secrets are set."
+          {
+            echo "### Missing gateway secrets"
+            echo
+            echo "These names are empty in this build. Values are not printed."
+            echo
+            printf -- '- `%s`\n' "${missing[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
     - name: Build project
       shell: bash
       env:
@@ -465,6 +531,8 @@ jobs:
           - RuTrafficTest
           - WindowsSideBySideNamesTest
           - IpSplitTunnelingLargeListTest
+          - CountryThemeTest
+          - TcpLatencyProbeTest
 
     runs-on: ubuntu-22.04
 
@@ -599,6 +667,8 @@ jobs:
           - RuTrafficTest
           - WindowsSideBySideNamesTest
           - IpSplitTunnelingLargeListTest
+          - CountryThemeTest
+          - TcpLatencyProbeTest
 
     runs-on: windows-latest
 

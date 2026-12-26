@@ -196,6 +196,17 @@ private slots:
         QCOMPARE(controller.countryCode(), QStringLiteral("de"));
         QVERIFY(!controller.isPinned());
 
+        controller.noteServer(QStringLiteral("Amnezia Premium"), QString());
+        QCOMPARE(controller.themeCode(), QStringLiteral("default"));
+        controller.noteServerCountry(QStringLiteral("DE"));
+        QCOMPARE(controller.themeCode(), QStringLiteral("de"));
+        QCOMPARE(controller.countryCode(), QStringLiteral("de"));
+        controller.noteServerCountry(QStringLiteral("us-nyc"));
+        QCOMPARE(controller.themeCode(), QStringLiteral("us"));
+        controller.noteServerCountry(QString());
+        controller.noteServer(QStringLiteral("Frankfurt-1"), QStringLiteral("DE gateway"));
+        QCOMPARE(controller.themeCode(), QStringLiteral("de"));
+
         controller.pinCountry(QStringLiteral("ZZ"));
         controller.pinCountry(QStringLiteral("default"));
         QVERIFY(!controller.isPinned());
