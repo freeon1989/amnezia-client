@@ -151,7 +151,7 @@ void UpdateController::checkForUpdates()
     }
     setUpdateCheckRunning(true);
 
-    const QUrl apiUrl(QLatin1String(github_app_update::kReleasesApiUrl));
+    const QUrl apiUrl = QUrl(QString::fromLatin1(github_app_update::kReleasesApiUrl));
     if (!github_app_update::isAllowedGithubUrl(apiUrl)) {
         setUpdateCheckRunning(false);
         emit updateCheckFailed();
