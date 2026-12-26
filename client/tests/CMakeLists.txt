@@ -540,6 +540,24 @@ if(NOT ANDROID)
         COUNTRY_THEME_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../country_theme/assets"
     )
 
+    add_executable(test_github_app_update
+        testGithubAppUpdate.cpp
+        ../core/utils/githubAppUpdate.cpp
+    )
+
+    target_link_libraries(test_github_app_update PRIVATE
+        Qt6::Test
+        Qt6::Core
+    )
+
+    target_include_directories(test_github_app_update PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
+    target_compile_definitions(test_github_app_update PRIVATE
+        GITHUB_APP_UPDATE_SAMPLE_JSON="${CMAKE_CURRENT_SOURCE_DIR}/githubAppUpdateSample.json"
+    )
+
     add_executable(test_tcp_latency_probe
         testTcpLatencyProbe.cpp
         ../core/utils/tcpLatencyProbe.cpp
@@ -624,6 +642,7 @@ if(NOT ANDROID)
     add_test(NAME WindowsSideBySideNamesTest       COMMAND test_windows_side_by_side_names)
     add_test(NAME IpSplitTunnelingLargeListTest    COMMAND test_ip_split_tunneling_large_list)
     add_test(NAME CountryThemeTest                 COMMAND test_country_theme)
+    add_test(NAME GithubAppUpdateTest              COMMAND test_github_app_update)
     add_test(NAME TcpLatencyProbeTest              COMMAND test_tcp_latency_probe)
     add_test(NAME MonitorParserTest                COMMAND test_monitor_parser)
     add_test(NAME AppMonitorTest                   COMMAND test_app_monitor)

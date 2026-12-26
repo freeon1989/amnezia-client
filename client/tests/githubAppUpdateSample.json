@@ -1,0 +1,96 @@
+[
+  {
+    "tag_name": "v1.0.6-rc1",
+    "name": "FreeonVPN v1.0.6-rc1",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-12-27T10:00:00Z",
+    "html_url": "https://github.com/freeon1989/amnezia-client/releases/tag/v1.0.6-rc1",
+    "body": "Release candidate",
+    "assets": [
+      {
+        "name": "FreeonVPN_arm64-v8a.apk",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6-rc1/FreeonVPN_arm64-v8a.apk",
+        "size": 10
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.6",
+    "name": "FreeonVPN v1.0.6",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-28T10:00:00Z",
+    "html_url": "https://github.com/freeon1989/amnezia-client/releases/tag/v1.0.6",
+    "body": "Stable notes",
+    "assets": [
+      {
+        "name": "FreeonVPN_5.1.1.12_windows_x64.exe",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.12_windows_x64.exe",
+        "size": 20
+      },
+      {
+        "name": "FreeonVPN_5.1.1.12_windows_x64.exe.sha256",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.12_windows_x64.exe.sha256",
+        "size": 100
+      },
+      {
+        "name": "FreeonVPN_5.1.1.12_linux_x64.run",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.12_linux_x64.run",
+        "size": 21
+      },
+      {
+        "name": "FreeonVPN_5.1.1.12_linux_x64.run.sha256",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_5.1.1.12_linux_x64.run.sha256",
+        "size": 99
+      },
+      {
+        "name": "FreeonVPN_arm64-v8a.apk",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.6/FreeonVPN_arm64-v8a.apk",
+        "size": 11
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.5",
+    "name": "FreeonVPN v1.0.5",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-26T11:34:03Z",
+    "html_url": "https://github.com/freeon1989/amnezia-client/releases/tag/v1.0.5",
+    "body": "Current stable",
+    "assets": [
+      {
+        "name": "FreeonVPN_5.1.1.11_linux_x64.run",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_linux_x64.run",
+        "size": 21
+      },
+      {
+        "name": "FreeonVPN_5.1.1.11_windows_x64.exe",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_5.1.1.11_windows_x64.exe",
+        "size": 20
+      },
+      {
+        "name": "FreeonVPN_arm64-v8a.apk",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.5/FreeonVPN_arm64-v8a.apk",
+        "size": 11
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.0",
+    "name": "AmneziaVPN v1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-12T19:10:27Z",
+    "html_url": "https://github.com/freeon1989/amnezia-client/releases/tag/v1.0.0",
+    "body": "First fork release",
+    "assets": [
+      {
+        "name": "AmneziaVPN_5.1.1.11_linux_x64.run",
+        "browser_download_url": "https://github.com/freeon1989/amnezia-client/releases/download/v1.0.0/AmneziaVPN_5.1.1.11_linux_x64.run",
+        "size": 21
+      }
+    ]
+  }
+]

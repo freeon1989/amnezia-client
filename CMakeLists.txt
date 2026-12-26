@@ -8,6 +8,27 @@ if(NOT AMNEZIAVPN_VERSION)
     set(AMNEZIAVPN_VERSION 5.1.1.11 CACHE STRING "Client app version")
 endif()
 
+if(NOT FREEONVPN_VERSION)
+    set(_freeonvpn_version "1.0.5")
+    if(DEFINED ENV{GITHUB_REF_TYPE} AND "$ENV{GITHUB_REF_TYPE}" STREQUAL "tag"
+            AND "$ENV{GITHUB_REF_NAME}" MATCHES "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$")
+        string(REGEX REPLACE "^v" "" _freeonvpn_version "$ENV{GITHUB_REF_NAME}")
+    else()
+        execute_process(
+            COMMAND git describe --tags --exact-match --match "v*"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            OUTPUT_VARIABLE _freeonvpn_git_tag
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET
+            RESULT_VARIABLE _freeonvpn_git_tag_result
+        )
+        if(_freeonvpn_git_tag_result EQUAL 0 AND _freeonvpn_git_tag MATCHES "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$")
+            string(REGEX REPLACE "^v" "" _freeonvpn_version "${_freeonvpn_git_tag}")
+        endif()
+    endif()
+    set(FREEONVPN_VERSION "${_freeonvpn_version}" CACHE STRING "FreeonVPN release version")
+endif()
+
 set(QT_CREATOR_SKIP_PACKAGE_MANAGER_SETUP ON CACHE BOOL "" FORCE)
 set(CMAKE_PROJECT_TOP_LEVEL_INCLUDES
     ${CMAKE_SOURCE_DIR}/cmake/platform_settings.cmake

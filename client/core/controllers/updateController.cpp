@@ -1,21 +1,21 @@
 #include "updateController.h"
 
 #include <QDesktopServices>
-#include <QJsonArray>
+#include <QFile>
 #include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkReply>
-#include <QTimer>
+#include <QNetworkRequest>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QUrl>
 
 #include "amneziaApplication.h"
-#include "logger.h"
-#include "core/controllers/gatewayController.h"
-#include "core/utils/api/gatewayPayloadBuilder.h"
 #include "core/utils/appUiConfig.h"
-#include "core/utils/constants/apiConstants.h"
-#include "core/utils/constants/apiKeys.h"
+#include "core/utils/githubAppUpdate.h"
 #include "core/utils/selfhosted/scriptsRegistry.h"
+#include "logger.h"
+#include "version.h"
 
 #if defined(Q_OS_ANDROID)
     #include "platforms/android/android_controller.h"
@@ -26,30 +26,42 @@ namespace
     Logger logger("UpdateController");
 
 #if defined(Q_OS_WINDOWS)
-    const QLatin1String kInstallerRemoteFileNamePattern("FreeonVPN_%1_windows_x64.exe");
-    const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/FreeonVPN_installer.exe";
+    const QString kInstallerLocalPath =
+            QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/FreeonVPN_installer.exe";
 #elif defined(Q_OS_MACOS) && !defined(MACOS_NE)
-    const QLatin1String kInstallerRemoteFileNamePattern("FreeonVPN_%1_macos_x64.pkg");
     const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/FreeonVPN.pkg";
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    const QLatin1String kInstallerRemoteFileNamePattern("FreeonVPN_%1_linux_x64.run");
     const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/FreeonVPN.run";
 #endif
 
-    QStringList stringListFromJsonValue(const QJsonValue &value)
+    constexpr int kApiTimeoutMsecs = 30000;
+    constexpr int kDownloadTimeoutMsecs = 0;
+    constexpr int kMaxReleaseBytes = 2 * 1024 * 1024;
+    constexpr int kMaxSha256Bytes = 4096;
+    constexpr qint64 kMaxInstallerBytes = 400LL * 1024 * 1024;
+
+    QString installedFreeonVersion()
     {
-        QStringList result;
-        for (const QJsonValue &item : value.toArray()) {
-            const QString text = item.toString();
-            if (!text.isEmpty()) {
-                result.append(text);
-            }
-        }
-        return result;
+        return QStringLiteral(FREEONVPN_VERSION);
+    }
+
+    QNetworkRequest githubRequest(const QUrl &url, int timeoutMsecs)
+    {
+        QNetworkRequest request(url);
+        request.setTransferTimeout(timeoutMsecs);
+        request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("FreeonVPN/%1").arg(installedFreeonVersion()));
+        request.setRawHeader("Accept", "application/vnd.github+json");
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+        return request;
+    }
+
+    bool replyUrlAllowed(QNetworkReply *reply)
+    {
+        return github_app_update::isAllowedGithubUrl(reply->url());
     }
 }
 
-UpdateController::UpdateController(SecureAppSettingsRepository* appSettingsRepository, QObject *parent)
+UpdateController::UpdateController(SecureAppSettingsRepository *appSettingsRepository, QObject *parent)
     : QObject(parent), m_appSettingsRepository(appSettingsRepository)
 {
 }
@@ -139,55 +151,72 @@ void UpdateController::checkForUpdates()
     }
     setUpdateCheckRunning(true);
 
-    auto gatewayController = QSharedPointer<GatewayController>::create(
-            m_appSettingsRepository->gatewayEnvironment(), apiDefs::requestTimeoutMsecs,
-            m_appSettingsRepository->isStrictKillSwitchEnabled(), m_appSettingsRepository);
+    const QUrl apiUrl = QUrl(QString::fromLatin1(github_app_update::kReleasesApiUrl));
+    if (!github_app_update::isAllowedGithubUrl(apiUrl)) {
+        setUpdateCheckRunning(false);
+        emit updateCheckFailed();
+        return;
+    }
 
-    QJsonObject apiPayload = GatewayPayloadBuilder(m_appSettingsRepository).build();
+    QNetworkReply *reply = amnApp->networkManager()->get(githubRequest(apiUrl, kApiTimeoutMsecs));
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        setUpdateCheckRunning(false);
 
-    // Workaround: wait before contacting gateway to avoid rate limit triggered by other requests (news etc.)
-    QTimer::singleShot(1000, this, [this, gatewayController, apiPayload]() {
-        gatewayController->postAsync(QStringLiteral("%1v1/app_update"), apiPayload)
-            .then(this, [this, gatewayController](QPair<ErrorCode, QByteArray> result) {
-                setUpdateCheckRunning(false);
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || !replyUrlAllowed(reply) || httpStatus != 200) {
+            logger.error() << "GitHub releases request failed, network error:" << static_cast<int>(reply->error())
+                           << reply->errorString();
+            logger.error() << "HTTP status:" << httpStatus;
+            emit updateCheckFailed();
+            return;
+        }
 
-                auto [err, gatewayResponse] = result;
-                if (err != ErrorCode::NoError) {
-                    logger.error() << "Gateway request failed, error code:" << static_cast<int>(err);
-                    emit updateCheckFailed();
-                    return;
-                }
+        const QByteArray body = reply->readAll();
+        if (body.size() > kMaxReleaseBytes) {
+            logger.error() << "GitHub releases response is too large";
+            emit updateCheckFailed();
+            return;
+        }
 
-                QJsonObject gatewayData = QJsonDocument::fromJson(gatewayResponse).object();
-                if (!gatewayData.value(apiDefs::key::updateAvailable).toBool()) {
-                    logger.info() << "No application update available";
-                    emit updateNotFound();
-                    return;
-                }
+        const QList<github_app_update::Release> releases = github_app_update::parseReleasesJson(body);
+        if (releases.isEmpty() && !QJsonDocument::fromJson(body).isArray()) {
+            logger.error() << "GitHub releases response is not a release list";
+            emit updateCheckFailed();
+            return;
+        }
 
-                m_version = gatewayData.value(apiDefs::key::updateVersion).toString();
-                m_releaseDate = gatewayData.value(apiDefs::key::releaseDate).toString();
-                m_description = gatewayData.value(apiDefs::key::updateDescription).toString();
-                m_tags = stringListFromJsonValue(gatewayData.value(apiDefs::key::updateTags));
-                m_newFeatures = stringListFromJsonValue(gatewayData.value(apiDefs::key::newFeatures));
-                m_improvements = stringListFromJsonValue(gatewayData.value(apiDefs::key::improvements));
-                m_bugFixes = stringListFromJsonValue(gatewayData.value(apiDefs::key::bugFixes));
-                m_downloadBaseUrl = gatewayData.value(apiDefs::key::downloadBaseUrl).toString();
-                if (m_downloadBaseUrl.endsWith('/')) {
-                    m_downloadBaseUrl.chop(1);
-                }
-                m_releasePageUrl = gatewayData.value(apiDefs::key::releasePageUrl).toString();
+        github_app_update::Platform platform = github_app_update::currentPlatform();
+        if (isStoreUpdate()) {
+            platform = github_app_update::Platform::Other;
+        }
+        const github_app_update::Release release =
+                github_app_update::selectRelease(releases, installedFreeonVersion(), platform);
+        if (release.version.isEmpty()) {
+            logger.info() << "No application update available";
+            emit updateNotFound();
+            return;
+        }
 
-                if (m_version.isEmpty()) {
-                    logger.error() << "Update response has no version, ignoring";
-                    emit updateCheckFailed();
-                    return;
-                }
+        const github_app_update::Asset installer =
+                github_app_update::installerAsset(release, github_app_update::currentPlatform());
+        const github_app_update::Asset sha256 = github_app_update::sha256Asset(release, installer.name);
 
-                logger.info() << "Application update available:" << m_version;
-                setUpdateState(UpdateState::State::Idle);
-                emit updateFound();
-            });
+        m_version = release.version;
+        m_releaseDate = release.publishedDate;
+        m_description = release.notes;
+        m_tags.clear();
+        m_newFeatures.clear();
+        m_improvements.clear();
+        m_bugFixes.clear();
+        m_installerUrl = installer.downloadUrl;
+        m_sha256Url = sha256.downloadUrl;
+        m_installerFileName = installer.name;
+        m_releasePageUrl = release.pageUrl;
+
+        logger.info() << "Application update available:" << m_version;
+        setUpdateState(UpdateState::State::Idle);
+        emit updateFound();
     });
 }
 
@@ -198,8 +227,8 @@ void UpdateController::openStorePage() const
 #elif defined(MACOS_NE)
     QDesktopServices::openUrl(QUrl(QStringLiteral("https://apps.apple.com/app/id1600529900")));
 #elif defined(Q_OS_ANDROID)
-    QDesktopServices::openUrl(
-            QUrl(QStringLiteral("https://play.google.com/store/apps/details?id=%1").arg(QLatin1String(APP_ANDROID_PACKAGE))));
+    QDesktopServices::openUrl(QUrl(
+            QStringLiteral("https://play.google.com/store/apps/details?id=%1").arg(QLatin1String(APP_ANDROID_PACKAGE))));
 #endif
 }
 
@@ -211,28 +240,14 @@ void UpdateController::startUpdate()
     }
 
 #if defined(Q_OS_ANDROID)
-    // GitHub build on Android: open the release page in a browser, the system downloads the APK.
-    if (m_releasePageUrl.isEmpty()) {
-        logger.error() << "Release page URL is empty";
+    if (m_releasePageUrl.isEmpty() || !github_app_update::isAllowedGithubUrl(QUrl(m_releasePageUrl))) {
+        logger.error() << "Release page URL is empty or not a GitHub URL";
         setUpdateState(UpdateState::State::DownloadError);
         return;
     }
     QDesktopServices::openUrl(QUrl(m_releasePageUrl));
 #elif !defined(Q_OS_IOS) && !defined(MACOS_NE)
     downloadInstaller();
-#endif
-}
-
-QString UpdateController::composeDownloadUrl() const
-{
-#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS) && !defined(MACOS_NE)
-    if (m_downloadBaseUrl.isEmpty() || m_version.isEmpty()) {
-        return QString();
-    }
-    const QString fileName = QString(kInstallerRemoteFileNamePattern).arg(m_version);
-    return m_downloadBaseUrl + "/" + fileName;
-#else
-    return QString();
 #endif
 }
 
@@ -243,41 +258,44 @@ void UpdateController::downloadInstaller()
         return;
     }
 
-    const QString downloadUrl = composeDownloadUrl();
-    if (downloadUrl.isEmpty()) {
-        logger.error() << "Download URL is empty";
+    if (m_installerUrl.isEmpty() || !github_app_update::isAllowedGithubUrl(QUrl(m_installerUrl))) {
+        logger.error() << "Download URL is empty or not a GitHub URL";
         setUpdateState(UpdateState::State::DownloadError);
         return;
     }
 
     setUpdateState(UpdateState::State::Downloading);
 
-    QNetworkRequest request;
-    request.setTransferTimeout(30000);
-    request.setUrl(QUrl(downloadUrl));
-
-    QNetworkReply *reply = amnApp->networkManager()->get(request);
+    QNetworkReply *reply = amnApp->networkManager()->get(githubRequest(QUrl(m_installerUrl), kDownloadTimeoutMsecs));
 
     QObject::connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
 
-        if (reply->error() != QNetworkReply::NoError) {
+        const int installerStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || !replyUrlAllowed(reply) || installerStatus != 200) {
             logger.error() << "Installer download failed, network error:" << static_cast<int>(reply->error())
                            << reply->errorString();
-            logger.error() << "HTTP status:" << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            logger.error() << "HTTP status:" << installerStatus;
+            setUpdateState(UpdateState::State::DownloadError);
+            return;
+        }
+
+        const QByteArray installerData = reply->readAll();
+        if (installerData.isEmpty() || installerData.size() > kMaxInstallerBytes) {
+            logger.error() << "Installer download is empty or too large";
             setUpdateState(UpdateState::State::DownloadError);
             return;
         }
 
         QFile file(kInstallerLocalPath);
-        if (!file.open(QIODevice::WriteOnly)) {
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
             logger.error() << "Failed to open installer file for writing:" << kInstallerLocalPath
                            << "Error:" << file.errorString();
             setUpdateState(UpdateState::State::DownloadError);
             return;
         }
 
-        if (file.write(reply->readAll()) == -1) {
+        if (file.write(installerData) == -1) {
             logger.error() << "Failed to write installer data to file:" << kInstallerLocalPath
                            << "Error:" << file.errorString();
             file.close();
@@ -286,7 +304,52 @@ void UpdateController::downloadInstaller()
         }
 
         file.close();
-        setUpdateState(UpdateState::State::ReadyToInstall);
+
+        if (m_sha256Url.isEmpty()) {
+            setUpdateState(UpdateState::State::ReadyToInstall);
+            return;
+        }
+
+        if (!github_app_update::isAllowedGithubUrl(QUrl(m_sha256Url))) {
+            logger.error() << "SHA-256 URL is not a GitHub URL";
+            QFile::remove(kInstallerLocalPath);
+            setUpdateState(UpdateState::State::DownloadError);
+            return;
+        }
+
+        QNetworkReply *shaReply = amnApp->networkManager()->get(githubRequest(QUrl(m_sha256Url), kApiTimeoutMsecs));
+        QObject::connect(shaReply, &QNetworkReply::finished, this, [this, shaReply]() {
+            shaReply->deleteLater();
+
+            const int shaStatus = shaReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (shaReply->error() != QNetworkReply::NoError || !replyUrlAllowed(shaReply) || shaStatus != 200) {
+                logger.error() << "SHA-256 download failed, network error:" << static_cast<int>(shaReply->error())
+                               << shaReply->errorString();
+                logger.error() << "HTTP status:" << shaStatus;
+                QFile::remove(kInstallerLocalPath);
+                setUpdateState(UpdateState::State::DownloadError);
+                return;
+            }
+
+            const QByteArray shaBody = shaReply->readAll();
+            if (shaBody.size() > kMaxSha256Bytes) {
+                logger.error() << "SHA-256 file is too large";
+                QFile::remove(kInstallerLocalPath);
+                setUpdateState(UpdateState::State::DownloadError);
+                return;
+            }
+
+            const QString expected = github_app_update::parseSha256File(shaBody, m_installerFileName);
+            const QString actual = github_app_update::sha256HexFile(kInstallerLocalPath);
+            if (expected.isEmpty() || actual.isEmpty() || expected != actual) {
+                logger.error() << "Installer SHA-256 does not match the published checksum";
+                QFile::remove(kInstallerLocalPath);
+                setUpdateState(UpdateState::State::DownloadError);
+                return;
+            }
+
+            setUpdateState(UpdateState::State::ReadyToInstall);
+        });
     });
 #endif
 }
@@ -329,7 +392,6 @@ int UpdateController::runWindowsInstaller(const QString &installerPath)
 #if defined(Q_OS_MACOS) && !defined(MACOS_NE)
 int UpdateController::runMacInstaller(const QString &installerPath)
 {
-    // Create temporary directory for extraction
     QTemporaryDir extractDir;
     extractDir.setAutoRemove(false);
     if (!extractDir.isValid()) {
@@ -338,7 +400,6 @@ int UpdateController::runMacInstaller(const QString &installerPath)
     }
     logger.info() << "Temporary directory created:" << extractDir.path();
 
-    // Create script file in the temporary directory
     QString scriptPath = extractDir.path() + "/mac_installer.sh";
     QFile scriptFile(scriptPath);
     if (!scriptFile.open(QIODevice::WriteOnly)) {
@@ -346,7 +407,6 @@ int UpdateController::runMacInstaller(const QString &installerPath)
         return -1;
     }
 
-    // Get script content from registry
     QString scriptContent = amnezia::scriptData(amnezia::ClientScriptType::mac_installer);
     if (scriptContent.isEmpty()) {
         logger.error() << "macOS installer script content is empty";
@@ -358,13 +418,11 @@ int UpdateController::runMacInstaller(const QString &installerPath)
     scriptFile.close();
     logger.info() << "Script file created:" << scriptPath;
 
-    // Make script executable
     QFile::setPermissions(scriptPath, QFile::permissions(scriptPath) | QFile::ExeUser);
 
-    // Start detached process
     qint64 pid;
-    bool success =
-            QProcess::startDetached("/bin/bash", QStringList() << scriptPath << extractDir.path() << installerPath, extractDir.path(), &pid);
+    bool success = QProcess::startDetached(
+            "/bin/bash", QStringList() << scriptPath << extractDir.path() << installerPath, extractDir.path(), &pid);
 
     if (success) {
         logger.info() << "Installation process started with PID:" << pid;
