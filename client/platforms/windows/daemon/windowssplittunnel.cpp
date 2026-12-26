@@ -12,6 +12,7 @@
 #include "../windowsservicemanager.h"
 #include "logger.h"
 #include "platforms/windows/daemon/windowsfirewall.h"
+#include "platforms/windows/daemon/windowsSideBySideNames.h"
 #include "platforms/windows/daemon/windowssplittunnel.h"
 #include "platforms/windows/windowsutils.h"
 #include "windowsfirewall.h"
@@ -122,6 +123,8 @@ constexpr static const auto DRIVER_SYMLINK = L"\\\\.\\MULLVADSPLITTUNNEL";
 constexpr static const auto DRIVER_FILENAME = "mullvad-split-tunnel.sys";
 constexpr static const auto DRIVER_SERVICE_NAME = L"FreeonVPNSplitTunnel";
 constexpr static const auto MV_SERVICE_NAME = L"MullvadVPN";
+constexpr static const auto FOREIGN_SPLIT_TUNNEL_SERVICE_NAME = L"AmneziaVPNSplitTunnel";
+constexpr static const auto FOREIGN_MULLVAD_SPLIT_TUNNEL_SERVICE_NAME = L"mullvad-split-tunnel";
 
 #pragma endregion
 
@@ -171,6 +174,10 @@ std::unique_ptr<WindowsSplitTunnel> WindowsSplitTunnel::create(
     // otherwise the driver will fail to initialize
     logger.error() << "Failed to did not pass a WindowsFirewall obj"
                    << "The Driver cannot work with the sublayer not created";
+    return nullptr;
+  }
+  if (!fw->ensureSplitTunnelDriverSublayers()) {
+    logger.error() << "Failed to create the split-tunnel driver sublayers";
     return nullptr;
   }
   // 00: Check if we conflict with mullvad, if so.
@@ -655,12 +662,6 @@ bool WindowsSplitTunnel::uninstallDriver() {
 }
 // static
 bool WindowsSplitTunnel::isInstalled() {
-  // Check if the Drivers I/O File is present
-  auto symlink = QFileInfo(QString::fromWCharArray(DRIVER_SYMLINK));
-  if (symlink.exists()) {
-    return true;
-  }
-  // If not check with SCM, if the kernel service exists
   auto scm_rights = SC_MANAGER_ALL_ACCESS;
   auto serviceManager = OpenSCManager(NULL,  // local computer
                                       NULL,  // servicesActive database
@@ -726,36 +727,55 @@ QString WindowsSplitTunnel::convertPath(const QString& path) {
 }
 
 // static
+namespace {
+
+bool serviceExists(SC_HANDLE serviceManager, LPCWSTR name)
+{
+  auto handle = OpenService(serviceManager, name, GENERIC_READ);
+  auto err = GetLastError();
+  if (handle)
+    CloseServiceHandle(handle);
+  return err != ERROR_SERVICE_DOES_NOT_EXIST;
+}
+
+bool serviceIsRunning(SC_HANDLE serviceManager, LPCWSTR name)
+{
+  auto handle = OpenService(serviceManager, name, SERVICE_QUERY_STATUS);
+  if (!handle)
+    return false;
+  SERVICE_STATUS status = {};
+  const bool queried = QueryServiceStatus(handle, &status);
+  CloseServiceHandle(handle);
+  return queried && status.dwCurrentState != SERVICE_STOPPED
+      && status.dwCurrentState != SERVICE_STOP_PENDING;
+}
+
+}
+
 bool WindowsSplitTunnel::detectConflict() {
   auto scm_rights = SC_MANAGER_ENUMERATE_SERVICE;
   auto serviceManager = OpenSCManager(NULL,  // local computer
                                       NULL,  // servicesActive database
                                       scm_rights);
   auto cleanup = qScopeGuard([&] { CloseServiceHandle(serviceManager); });
-  // Query for Mullvad Service.
-  auto servicehandle =
-      OpenService(serviceManager, MV_SERVICE_NAME, GENERIC_READ);
-  auto err = GetLastError();
-  CloseServiceHandle(servicehandle);
-  if (err != ERROR_SERVICE_DOES_NOT_EXIST) {
+  const bool mullvadPresent = serviceIsRunning(serviceManager, MV_SERVICE_NAME)
+      || serviceIsRunning(serviceManager, FOREIGN_MULLVAD_SPLIT_TUNNEL_SERVICE_NAME);
+  if (mullvadPresent) {
     WindowsUtils::windowsLog("Mullvad Detected - Disabling SplitTunnel: ");
-    // Mullvad is installed, so we would certainly break things.
     return true;
   }
+  const bool ourServiceInstalled = serviceExists(serviceManager, DRIVER_SERVICE_NAME);
+  const bool foreignSplitTunnelRunning =
+      serviceIsRunning(serviceManager, FOREIGN_SPLIT_TUNNEL_SERVICE_NAME);
   auto symlink = QFileInfo(QString::fromWCharArray(DRIVER_SYMLINK));
-  if (!symlink.exists()) {
-    // The driver is not loaded / installed.. MV is not installed, all good!
-    logger.info() << "No Split-Tunnel Conflict detected, continue.";
-    return false;
+  if (windows_side_by_side::splitTunnelDeviceBlockedByForeignOwner(
+          symlink.exists(), ourServiceInstalled, foreignSplitTunnelRunning, false)) {
+    logger.error() << "Split-tunnel device" << windows_side_by_side::kSharedSplitTunnelDevice
+                   << "is already owned by another VPN";
+    return true;
   }
-  // The driver exists, so let's check if it has been created by us.
-  // If our service is not present, it's has been created by
-  // someone else so we should not use that :)
-  servicehandle =
-      OpenService(serviceManager, DRIVER_SERVICE_NAME, GENERIC_READ);
-  err = GetLastError();
-  CloseServiceHandle(servicehandle);
-  return err == ERROR_SERVICE_DOES_NOT_EXIST;
+  logger.info() << "No Split-Tunnel Conflict detected, continue.";
+  return false;
 }
 
 bool WindowsSplitTunnel::isRunning() { return getState() == STATE_RUNNING; }

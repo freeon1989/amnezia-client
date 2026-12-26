@@ -35,6 +35,7 @@
 
 #include "core/utils/networkUtilities.h"
 #include "core/utils/serverConfigUtils.h"
+#include "core/utils/stringListUnique.h"
 #include "vpnConnection.h"
 
 using namespace ProtocolUtils;
@@ -274,7 +275,7 @@ void VpnConnection::addSitesRoutes(const QString &gw, amnezia::RouteMode mode)
             sites.append(i.key());
         }
     }
-    ips.removeDuplicates();
+    ips = uniquePreservingOrder(ips);
 
     IpcClient::withInterface([&](QSharedPointer<IpcInterfaceReplica> iface) {
         iface->routeAddList(gw, ips);
@@ -524,7 +525,7 @@ void VpnConnection::appendSplitTunnelingConfig()
                     }
                 }
             }
-            sites.removeDuplicates();
+            sites = uniquePreservingOrder(sites);
             for (const auto &site : sites) {
                 sitesJsonArray.append(site);
             }

@@ -12,6 +12,8 @@ set "SYS_LOG_FILE=%SYS_LOG_DIR%\FreeonVPN-service.log"
 timeout /t 1
 sc stop FreeonVPN-service
 sc delete FreeonVPN-service
+sc stop FreeonVPNSplitTunnel
+sc delete FreeonVPNSplitTunnel
 sc stop AmneziaWGTunnel$FreeonVPN
 sc delete AmneziaWGTunnel$FreeonVPN
 taskkill /IM "FreeonVPN-service.exe" /F

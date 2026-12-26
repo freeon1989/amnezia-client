@@ -462,6 +462,9 @@ jobs:
           - GatewayServiceImportTest
           - MonitorParserTest
           - AppMonitorTest
+          - RuTrafficTest
+          - WindowsSideBySideNamesTest
+          - IpSplitTunnelingLargeListTest
 
     runs-on: ubuntu-22.04
 
@@ -593,6 +596,9 @@ jobs:
           - GatewayServiceImportTest
           - MonitorParserTest
           - AppMonitorTest
+          - RuTrafficTest
+          - WindowsSideBySideNamesTest
+          - IpSplitTunnelingLargeListTest
 
     runs-on: windows-latest
 

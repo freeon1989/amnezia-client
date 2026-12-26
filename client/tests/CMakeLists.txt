@@ -486,6 +486,33 @@ if(NOT ANDROID)
         ${CMAKE_CURRENT_SOURCE_DIR}/..
     )
 
+    add_executable(test_windows_side_by_side_names
+        testWindowsSideBySideNames.cpp
+    )
+
+    target_link_libraries(test_windows_side_by_side_names PRIVATE
+        Qt6::Test
+        Qt6::Core
+    )
+
+    target_include_directories(test_windows_side_by_side_names PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
+    add_executable(test_ip_split_tunneling_large_list
+        testIpSplitTunnelingLargeList.cpp
+        ../ui/models/ipSplitTunnelingModel.cpp
+    )
+
+    target_link_libraries(test_ip_split_tunneling_large_list PRIVATE
+        Qt6::Test
+        Qt6::Core
+    )
+
+    target_include_directories(test_ip_split_tunneling_large_list PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+    )
+
     qt6_add_resources(COUNTRY_THEME_TEST_QRC
         ../country_theme/country_theme_test.qrc
     )
@@ -579,6 +606,8 @@ if(NOT ANDROID)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
     add_test(NAME RuTrafficTest                    COMMAND test_ru_bypass)
+    add_test(NAME WindowsSideBySideNamesTest       COMMAND test_windows_side_by_side_names)
+    add_test(NAME IpSplitTunnelingLargeListTest    COMMAND test_ip_split_tunneling_large_list)
     add_test(NAME CountryThemeTest                 COMMAND test_country_theme)
     add_test(NAME MonitorParserTest                COMMAND test_monitor_parser)
     add_test(NAME AppMonitorTest                   COMMAND test_app_monitor)

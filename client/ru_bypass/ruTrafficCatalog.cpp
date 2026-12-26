@@ -1,5 +1,7 @@
 #include "ruTrafficCatalog.h"
 
+#include "core/utils/stringListUnique.h"
+
 #include <QFile>
 #include <QMutex>
 #include <QMutexLocker>
@@ -26,8 +28,7 @@ namespace amnezia::ru_bypass
                     continue;
                 lines.append(line);
             }
-            lines.removeDuplicates();
-            return lines;
+            return uniquePreservingOrder(lines);
         }
 
         QStringList filterSuffixes(const QStringList &domains)
