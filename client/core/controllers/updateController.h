@@ -29,7 +29,7 @@ class UpdateController : public QObject
 {
     Q_OBJECT
 public:
-    explicit UpdateController(SecureAppSettingsRepository* appSettingsRepository, QObject *parent = nullptr);
+    explicit UpdateController(SecureAppSettingsRepository *appSettingsRepository, QObject *parent = nullptr);
 
     QString getVersion() const;
     QString getReleaseDate() const;
@@ -58,10 +58,9 @@ private:
     void setUpdateState(UpdateState::State state);
     void setUpdateCheckRunning(bool running);
     void downloadInstaller();
-    QString composeDownloadUrl() const;
     void openStorePage() const;
 
-    SecureAppSettingsRepository* m_appSettingsRepository;
+    SecureAppSettingsRepository *m_appSettingsRepository;
 
     QString m_version;
     QString m_releaseDate;
@@ -70,7 +69,9 @@ private:
     QStringList m_newFeatures;
     QStringList m_improvements;
     QStringList m_bugFixes;
-    QString m_downloadBaseUrl;
+    QString m_installerUrl;
+    QString m_sha256Url;
+    QString m_installerFileName;
     QString m_releasePageUrl;
 
     UpdateState::State m_updateState = UpdateState::State::Idle;

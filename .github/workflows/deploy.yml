@@ -526,6 +526,7 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - GithubAppUpdateTest
           - MonitorParserTest
           - AppMonitorTest
           - RuTrafficTest
@@ -662,6 +663,7 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - GithubAppUpdateTest
           - MonitorParserTest
           - AppMonitorTest
           - RuTrafficTest
