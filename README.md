@@ -11,7 +11,7 @@
 
 </div>
 
-## ⬇️ Скачать / Download (`v1.0.7`)
+## ⬇️ Скачать / Download (`v1.0.8`)
 
 **FreeonVPN** ставится рядом с оригинальной **AmneziaVPN** без конфликтов: отдельная папка `C:\Program Files\FreeonVPN`, процессы `FreeonVPN.exe` / `FreeonVPN-service.exe`, на Linux `/opt/FreeonVPN` и `FreeonVPN.service`, на Android отдельный пакет `org.freeon.vpn`.
 **FreeonVPN** installs side by side with the original **AmneziaVPN** without conflicts: separate folder `C:\Program Files\FreeonVPN`, processes `FreeonVPN.exe` / `FreeonVPN-service.exe`, on Linux `/opt/FreeonVPN` and `FreeonVPN.service`, on Android a separate package `org.freeon.vpn`.
@@ -19,14 +19,18 @@
 
 | Платформа / Platform | Файл / File | SHA-256 |
 |---|---|---|
-| 🪟 **Windows** (установщик / installer) | [`FreeonVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_5.1.1.11_windows_x64.exe.sha256) |
-| 🪟 **Windows** (MSI) | [`FreeonVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_5.1.1.11_windows_x64.msi.sha256) |
-| 🤖 **Android** (`arm64-v8a`, APK) | [`FreeonVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_arm64-v8a.apk.sha256) |
-| 🐧 **Linux x64** (`.run`) | [`FreeonVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.7/FreeonVPN_5.1.1.11_linux_x64.run.sha256) |
+| 🪟 **Windows** (установщик / installer) | [`FreeonVPN_5.1.1.11_windows_x64.exe`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_5.1.1.11_windows_x64.exe) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_5.1.1.11_windows_x64.exe.sha256) |
+| 🪟 **Windows** (MSI) | [`FreeonVPN_5.1.1.11_windows_x64.msi`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_5.1.1.11_windows_x64.msi) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_5.1.1.11_windows_x64.msi.sha256) |
+| 🤖 **Android** (`arm64-v8a`, APK) | [`FreeonVPN_arm64-v8a.apk`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_arm64-v8a.apk) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_arm64-v8a.apk.sha256) |
+| 🐧 **Linux x64** (`.run`) | [`FreeonVPN_5.1.1.11_linux_x64.run`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_5.1.1.11_linux_x64.run) | [`.sha256`](https://github.com/freeon1989/amnezia-client/releases/download/v1.0.8/FreeonVPN_5.1.1.11_linux_x64.run.sha256) |
+
+**v1.0.8.** В списке серверов снова видны названия. Исправлено подключение Amnezia Premium: команда ждёт готовности канала службы, на Windows у FreeonVPN свой канал отдельно от AmneziaVPN, порт из сохранённой конфигурации читается и когда он записан строкой. У выбранной страны Premium показывается пинг, если в сохранённой конфигурации есть адрес и порт. У остальных стран списка Premium адреса нет, поэтому пинг там не показывается.
 
 **v1.0.7.** Исправлен чёрный главный экран из v1.0.6, девушки стран на главном экране крупнее. У выбранной страны Premium показывается пинг, если в сохранённой конфигурации есть адрес. У остальных стран списка Premium адреса нет, поэтому пинг там не показывается.
 
 **v1.0.6.** Amnezia Premium показывает выбранную страну и флаг после обновления подписки. Проверка обновлений смотрит релизы FreeonVPN на GitHub. Установленный v1.0.5 эту проверку ещё не умеет, поэтому v1.0.6 нужно поставить вручную.
+
+**v1.0.8.** Server names are visible again in the server list. Amnezia Premium connection is fixed: the command waits until the service channel is ready, on Windows FreeonVPN uses its own channel separate from AmneziaVPN, and the port in a saved configuration is read even when it is stored as text. The selected Premium country shows a ping when its saved configuration has a host and port. Other Premium countries in the list have no address, so they stay without a ping.
 
 **v1.0.7.** The black home screen from v1.0.6 is fixed, and the country heroines on the home screen are larger. The selected Premium country shows a ping when its saved configuration has an address. Other Premium countries in the list have no address, so they stay without a ping.
 
@@ -69,6 +73,7 @@
 - 🪟 **Windows рядом с AmneziaVPN и быстрее список исключений** (`v1.0.5`): драйвер раздельного туннелирования больше не стартует вместе со службой, поэтому обход РФ подключается и при установленной оригинальной AmneziaVPN. Список исключений на Windows загружается быстрее.
 - 🌍 **Страна Amnezia Premium и обновление через GitHub** (`v1.0.6`): после обновления подписки Premium показывает выбранную страну и флаг. Проверка обновлений берёт релизы FreeonVPN с GitHub.
 - 🖥️ **Главный экран и более крупные девушки** (`v1.0.7`): исправлен чёрный главный экран v1.0.6, героини стран на главном экране крупнее.
+- 🔌 **Названия серверов и подключение Premium** (`v1.0.8`): в списке серверов снова видны названия, подключение Amnezia Premium больше не зависает из-за неготового канала службы, общего канала с AmneziaVPN на Windows или порта, записанного строкой.
 - 🔄 **Бесплатное ежедневное автообновление RU-подсетей** (`v1.0.2`): раз в 24 часа из ветки `ru-subnets-data` (8 703 диапазона RIPE + ipdeny), локальный кэш, откат на встроенный список, кнопка «Обновить сейчас».
 - 🤖 **Автоматические сборки** для Windows, Android (`arm64-v8a`) и Linux; Android-APK подписан постоянным ключом.
 
@@ -84,6 +89,7 @@
 - 🪟 **Windows side by side with AmneziaVPN and a faster exclusions list** (`v1.0.5`): the split-tunnel driver no longer starts with the service, so the Russian bypass can connect while the original AmneziaVPN is installed. The exclusions list on Windows loads faster.
 - 🌍 **Amnezia Premium country and GitHub updates** (`v1.0.6`): after the subscription refresh, Premium shows the selected country and flag. Update checks read FreeonVPN releases from GitHub.
 - 🖥️ **Home screen and larger heroines** (`v1.0.7`): the black home screen from v1.0.6 is fixed, and the country heroines on the home screen are larger.
+- 🔌 **Server names and Premium connection** (`v1.0.8`): server names are visible again, and Amnezia Premium no longer stays on connecting because the service channel was not ready, because Windows shared a channel with AmneziaVPN, or because the port was stored as text.
 - 🔄 **Free daily auto-update of RU subnets** (`v1.0.2`): every 24 hours from the `ru-subnets-data` branch (8,703 ranges from RIPE + ipdeny), local cache, fallback to the built-in list, "Update now" button.
 - 🤖 **Automated builds** for Windows, Android (`arm64-v8a`) and Linux; the Android APK is signed with a persistent key.
 
