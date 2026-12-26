@@ -2,6 +2,7 @@
 #define SERVERLATENCYCONTROLLER_H
 
 #include <QHash>
+#include <QJsonObject>
 #include <QObject>
 #include <QString>
 
@@ -40,11 +41,14 @@ private:
     struct ProbeTarget
     {
         QString serverId;
+        QString countryCode;
         QString host;
         int port = 0;
     };
 
     void startProbe(const ProbeTarget &target, int generation);
+    QString apiServerIdForCountry(const QString &countryCode) const;
+    QJsonObject countryObject(const QString &serverId, const QString &countryCode) const;
     QString monitorLoadText(const QString &serverId) const;
     QString formatPing(int pingMs) const;
 
@@ -52,6 +56,7 @@ private:
     ConnectionController *m_connectionController = nullptr;
     amnezia::monitor::MonitorController *m_monitorController = nullptr;
     QHash<QString, int> m_pingMs;
+    QHash<QString, int> m_countryPingMs;
     int m_revision = 0;
     int m_generation = 0;
     int m_pending = 0;

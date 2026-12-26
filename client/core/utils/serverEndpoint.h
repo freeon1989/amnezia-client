@@ -1,6 +1,7 @@
 #ifndef SERVERENDPOINT_H
 #define SERVERENDPOINT_H
 
+#include <QJsonObject>
 #include <QString>
 
 #include "core/models/containerConfig.h"
@@ -22,6 +23,7 @@ namespace amnezia
 
     ServerEndpoint endpointFromContainer(const QString &serverHostName, DockerContainer container,
                                          const ContainerConfig &containerConfig);
+    ServerEndpoint endpointFromCountryObject(const QJsonObject &countryObject);
 
 }
 

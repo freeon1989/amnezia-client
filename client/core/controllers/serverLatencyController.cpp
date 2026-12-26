@@ -1,5 +1,10 @@
 #include "serverLatencyController.h"
 
+#include <optional>
+
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonValue>
 #include <QMetaObject>
 #include <QVariantMap>
 #include <QVector>
@@ -7,8 +12,10 @@
 
 #include "core/controllers/connectionController.h"
 #include "core/controllers/serversController.h"
+#include "core/models/api/apiV2ServerConfig.h"
 #include "core/models/containerConfig.h"
 #include "core/protocols/vpnProtocol.h"
+#include "core/utils/constants/apiKeys.h"
 #include "core/utils/serverEndpoint.h"
 #include "core/utils/tcpLatencyProbe.h"
 #include "monitor_integration/monitorClient.h"
@@ -77,10 +84,45 @@ void ServerLatencyController::refresh()
             }
         }
         const ServerEndpoint endpoint = endpointFromContainer(hostName, container, containerConfig);
-        if (!endpoint.isValid()) {
+        if (endpoint.isValid()) {
+            targets.append({ serverId, QString(), endpoint.host, endpoint.port });
+        }
+
+        const auto apiV2 = m_serversController->apiV2Config(serverId);
+        if (!apiV2.has_value()) {
             continue;
         }
-        targets.append({ serverId, endpoint.host, endpoint.port });
+
+        const QString selectedCountry = apiV2->apiConfig.serverCountryCode;
+        for (const QJsonValue &countryValue : apiV2->apiConfig.availableCountries) {
+            const QJsonObject countryObject = countryValue.toObject();
+            const QString countryCode = countryObject.value(apiDefs::key::serverCountryCode).toString();
+            if (countryCode.isEmpty()) {
+                continue;
+            }
+
+            ServerEndpoint countryEndpoint = endpointFromCountryObject(countryObject);
+            if (countryCode.compare(selectedCountry, Qt::CaseInsensitive) == 0 && endpoint.isValid()) {
+                countryEndpoint = endpoint;
+            }
+            if (!countryEndpoint.isValid()) {
+                m_countryPingMs.remove(countryCode);
+                continue;
+            }
+            targets.append({ serverId, countryCode, countryEndpoint.host, countryEndpoint.port });
+        }
+        if (!selectedCountry.isEmpty() && endpoint.isValid()) {
+            bool selectedListed = false;
+            for (const ProbeTarget &target : targets) {
+                if (target.countryCode.compare(selectedCountry, Qt::CaseInsensitive) == 0) {
+                    selectedListed = true;
+                    break;
+                }
+            }
+            if (!selectedListed) {
+                targets.append({ serverId, selectedCountry, endpoint.host, endpoint.port });
+            }
+        }
     }
 
     m_pending = targets.size();
@@ -110,15 +152,90 @@ QString ServerLatencyController::pingTextForCountry(const QString &countryCode) 
     if (!m_serversController || countryCode.isEmpty()) {
         return {};
     }
-    const QString serverId = m_serversController->getDefaultServerId();
+
+    const QString serverId = apiServerIdForCountry(countryCode);
+    if (serverId.isEmpty()) {
+        return {};
+    }
+
     const auto apiV2 = m_serversController->apiV2Config(serverId);
     if (!apiV2.has_value()) {
         return {};
     }
-    if (apiV2->apiConfig.serverCountryCode.compare(countryCode, Qt::CaseInsensitive) != 0) {
+
+    ServerEndpoint countryEndpoint = endpointFromCountryObject(countryObject(serverId, countryCode));
+    if (apiV2->apiConfig.serverCountryCode.compare(countryCode, Qt::CaseInsensitive) == 0) {
+        const DockerContainer container = m_serversController->getDefaultContainer(serverId);
+        const ContainerConfig containerConfig = m_serversController->getContainerConfig(serverId, container);
+        QString hostName = apiV2->hostName;
+        const auto descriptions = m_serversController->buildServerDescriptions(false);
+        for (const ServerDescription &description : descriptions) {
+            if (description.serverId == serverId) {
+                hostName = description.hostName;
+                break;
+            }
+        }
+        const ServerEndpoint storedEndpoint = endpointFromContainer(hostName, container, containerConfig);
+        if (storedEndpoint.isValid()) {
+            countryEndpoint = storedEndpoint;
+        }
+    }
+    if (!countryEndpoint.isValid()) {
         return {};
     }
-    return pingTextForServer(serverId);
+
+    const QString countryPing = formatPing(m_countryPingMs.value(countryCode, -1));
+    if (!countryPing.isEmpty()) {
+        return countryPing;
+    }
+    if (apiV2->apiConfig.serverCountryCode.compare(countryCode, Qt::CaseInsensitive) == 0) {
+        return pingTextForServer(serverId);
+    }
+    return {};
+}
+
+QString ServerLatencyController::apiServerIdForCountry(const QString &countryCode) const
+{
+    if (!m_serversController) {
+        return {};
+    }
+
+    const QString defaultServerId = m_serversController->getDefaultServerId();
+    const auto defaultApi = m_serversController->apiV2Config(defaultServerId);
+    if (defaultApi.has_value()
+        && (defaultApi->apiConfig.serverCountryCode.compare(countryCode, Qt::CaseInsensitive) == 0
+            || !countryObject(defaultServerId, countryCode).isEmpty())) {
+        return defaultServerId;
+    }
+
+    const int count = m_serversController->getServersCount();
+    for (int i = 0; i < count; ++i) {
+        const QString serverId = m_serversController->getServerId(i);
+        const auto apiV2 = m_serversController->apiV2Config(serverId);
+        if (!apiV2.has_value()) {
+            continue;
+        }
+        if (apiV2->apiConfig.serverCountryCode.compare(countryCode, Qt::CaseInsensitive) == 0
+            || !countryObject(serverId, countryCode).isEmpty()) {
+            return serverId;
+        }
+    }
+    return {};
+}
+
+QJsonObject ServerLatencyController::countryObject(const QString &serverId, const QString &countryCode) const
+{
+    const auto apiV2 = m_serversController ? m_serversController->apiV2Config(serverId) : std::nullopt;
+    if (!apiV2.has_value()) {
+        return {};
+    }
+    for (const QJsonValue &countryValue : apiV2->apiConfig.availableCountries) {
+        const QJsonObject object = countryValue.toObject();
+        if (object.value(apiDefs::key::serverCountryCode).toString().compare(countryCode, Qt::CaseInsensitive) == 0) {
+            return object;
+        }
+    }
+    return {};
 }
 
 QString ServerLatencyController::summaryForServer(const QString &serverId) const
@@ -142,15 +259,22 @@ void ServerLatencyController::startProbe(const ProbeTarget &target, const int ge
     const QString host = target.host;
     const int port = target.port;
     const QString serverId = target.serverId;
-    (void)QtConcurrent::run([this, host, port, serverId, generation]() {
+    const QString countryCode = target.countryCode;
+    (void)QtConcurrent::run([this, host, port, serverId, countryCode, generation]() {
         const int pingMs = measureTcpLatencyMs(host, port, probeTimeoutMs);
         QMetaObject::invokeMethod(
                 this,
-                [this, serverId, pingMs, generation]() {
+                [this, serverId, countryCode, pingMs, generation]() {
                     if (generation != m_generation) {
                         return;
                     }
-                    if (pingMs >= 0) {
+                    if (!countryCode.isEmpty()) {
+                        if (pingMs >= 0) {
+                            m_countryPingMs.insert(countryCode, pingMs);
+                        } else {
+                            m_countryPingMs.remove(countryCode);
+                        }
+                    } else if (pingMs >= 0) {
                         m_pingMs.insert(serverId, pingMs);
                     } else {
                         m_pingMs.remove(serverId);

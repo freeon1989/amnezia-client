@@ -51,10 +51,10 @@ ListViewType {
         text: name
         flagCode: countryFlagCode
         subtitle: {
-            const String pingLoad = ServerLatencyController.revision >= 0
+            const pingLoad = ServerLatencyController.revision >= 0
                     ? ServerLatencyController.summaryForServer(serverId) : ""
             if (subscriptionAlert) {
-                const String alert = isSubscriptionExpired ? qsTr("Subscription expired. Please renew")
+                const alert = isSubscriptionExpired ? qsTr("Subscription expired. Please renew")
                                                            : qsTr("Subscription expiring soon")
                 return pingLoad === "" ? alert : alert + " · " + pingLoad
             }

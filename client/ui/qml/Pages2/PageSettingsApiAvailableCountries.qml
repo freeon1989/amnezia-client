@@ -76,6 +76,7 @@ PageType {
         root.updateSubscriptionState()
 
         ApiCountryListModel.applyDefaultState(true)
+        ServerLatencyController.refresh()
     }
 
     Connections {
